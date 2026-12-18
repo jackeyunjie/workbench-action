@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "workflow_id": "hermass-v1",
+  "connector_version": "0.1.0",
+  "description": "Hermass strategy-lab read-only research workflow pack H01-H10 (workbench-action).",
+  "signing": {
+    "algorithm": "HMAC-SHA256",
+    "key_env": "WORKBENCH_ACTION_SIGNING_KEY",
+    "canonicalization": "json sort_keys compact utf-8"
+  },
+  "workflows": [
+    {
+      "id": "H01",
+      "title": "打开模板库",
+      "risk": 1,
+      "entry": "GET /strategy-lab/templates",
+      "input": {
+        "next": "/strategy-lab/templates"
+      },
+      "expected_evidence": {
+        "reached": true,
+        "login_redirect": "/onboarding/login?next=/strategy-lab/templates"
+      }
+    },
+    {
+      "id": "H02",
+      "title": "打开新手指南",
+      "risk": 1,
+      "entry": "GET /strategy-lab/start",
+      "input": {
+        "next": "/strategy-lab/start"
+      },
+      "expected_evidence": {
+        "reached": true
+      }
+    },
+    {
+      "id": "H03",
+      "title": "浏览器冻结样例输入（不发送）",
+      "risk": 1,
+      "entry": "browser input https://quant.supertrader.world/strategy-lab/templates",
+      "input": {
+        "message": "MA5上穿MA20买入，跌破MA10卖出，止损8%",
+        "send": false
+      },
+      "expected_evidence": {
+        "input_readback_match": true,
+        "sent": false,
+        "new_trace_id": false
+      },
+      "note": "Prerequisite, not part of H03: an authenticated session obtained via invite login (connector.login_with_invite). Real-browser acceptance of this input is deferred to Task 5. Isolated acceptance entry: http://127.0.0.1:8010/strategy-lab/chinese-strategy (product entry above refers to the production URL; acceptance never touched production)."
+    },
+    {
+      "id": "H04",
+      "title": "确定性编译",
+      "risk": 2,
+      "entry": "POST /api/strategy-lab/conversation/sessions + /compile",
+      "input": {
+        "message": "MA5上穿MA20买入，跌破MA10卖出，止损8%",
+        "mode": "deterministic"
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "dsl_schema_version": "strategy_dsl_v2",
+        "input_hash": "sha256_canonical_dsl"
+      }
+    },
+    {
+      "id": "H05",
+      "title": "服务端红线校验",
+      "risk": 2,
+      "entry": "POST /api/strategy-lab/validate",
+      "input": {
+        "dsl_from": "H04",
+        "red_line": "RL_EXIT_MUST_HAVE_STOP_LOSS"
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "passed": true,
+        "triggered_rules": []
+      }
+    },
+    {
+      "id": "H06",
+      "title": "条件命中预览",
+      "risk": 2,
+      "entry": "POST /api/strategy-lab/preview",
+      "input": {
+        "dsl_from": "H04",
+        "data_source": "duckdb",
+        "trace_id_from": "H04"
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "data_source": "duckdb",
+        "data_version": "real",
+        "preview_count": ">=1"
+      }
+    },
+    {
+      "id": "H07",
+      "title": "轻量回测",
+      "risk": 2,
+      "entry": "POST /api/strategy-lab/backtest",
+      "input": {
+        "dsl_from": "H04",
+        "start_date": "2024-01-01",
+        "end_date": "2024-03-31",
+        "initial_cash": 1000000,
+        "existing_positions": false,
+        "broker_snapshot": false
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "data_version": "real",
+        "metrics": "non_empty"
+      }
+    },
+    {
+      "id": "H08",
+      "title": "独立证据回放",
+      "risk": 1,
+      "entry": "GET /api/strategy-lab/runs/{trace_id}/evidence",
+      "input": {
+        "trace_id_from": "H07"
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "audit": "non_empty",
+        "trade_events": "non_empty"
+      }
+    },
+    {
+      "id": "H09",
+      "title": "模板对比报告",
+      "risk": 2,
+      "entry": "POST /strategy-lab/templates/{id}/run + /strategy-lab/templates/compare/report",
+      "input": {
+        "template_ids": [
+          "ma",
+          "state_volume"
+        ],
+        "start_date": "2024-01-01",
+        "end_date": "2024-03-31",
+        "initial_cash": 1000000,
+        "data_source": "duckdb",
+        "unsupported_template_policy": "return_unsupported_never_substitute"
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "per_template_trace_ids": [
+          "ma",
+          "state_volume"
+        ],
+        "report": "bound_to_template_traces"
+      }
+    },
+    {
+      "id": "H10",
+      "title": "报告本地导出",
+      "risk": 2,
+      "entry": "GET /api/strategy-lab/runs/{trace_id}/report",
+      "input": {
+        "trace_id_from": "H09"
+      },
+      "expected_evidence": {
+        "trace_id": "produced_at_runtime",
+        "artifact": "{trace_id}.report.json",
+        "sha256": "recomputable_from_bytes",
+        "shared_externally": false
+      }
+    }
+  ]
+}

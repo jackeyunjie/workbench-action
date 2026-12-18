@@ -1,0 +1,117 @@
+{
+ "dsl": {
+  "description": "Compiled from source_to_strategy DraftIR",
+  "entry": [
+   {
+    "condition_type": "ma_golden_cross",
+    "logic": "and",
+    "params": {
+     "fast_period": 5,
+     "slow_period": 20
+    },
+    "weight": 1.0
+   }
+  ],
+  "entry_mode": "all_and",
+  "entry_signals": [],
+  "evaluation": {
+   "min_oos_trades": 10,
+   "walk_forward_required": true
+  },
+  "execution": {
+   "human_confirm_required": true,
+   "mode": "paper"
+  },
+  "exit": [
+   {
+    "condition_type": "price_cross_ma",
+    "logic": "and",
+    "params": {
+     "direction": "below",
+     "ma_period": 10,
+     "timeframe": "D1"
+    },
+    "weight": 1.0
+   },
+   {
+    "condition_type": "stop_loss_pct",
+    "logic": "or",
+    "params": {
+     "value": 0.08
+    },
+    "weight": 1.0
+   }
+  ],
+  "exit_signals": [],
+  "filters": [],
+  "hypothesis": {
+   "market_regime": [],
+   "summary": ""
+  },
+  "metadata": {
+   "author": "",
+   "input_hash": "6dce52e3893383e0",
+   "llm_usage": "forbidden",
+   "node_refs": [],
+   "readiness": "runnable_now",
+   "readiness_reason": "ma_5/10/20/60 columns and translators already exist.",
+   "required_columns": [
+    "close",
+    "ma_10",
+    "ma_20",
+    "ma_5"
+   ],
+   "required_indicators": [
+    "ma_10",
+    "ma_20",
+    "ma_5"
+   ],
+   "source_line": "source_to_strategy",
+   "source_refs": [
+    "conversation:conv-7b7430c2ff8e47db"
+   ],
+   "suitable_environments": [],
+   "tags": [
+    "ma_crossover",
+    "source_to_strategy"
+   ]
+  },
+  "multi_period": {
+   "aggregate_method": "concat",
+   "min_periods_required": 1,
+   "periods": []
+  },
+  "multi_timeframe": {
+   "primary_timeframe": "D1",
+   "require_all_timeframes": false,
+   "timeframes": [
+    "D1"
+   ]
+  },
+  "name": "MA Crossover Draft",
+  "provenance": {
+   "created_by": "draft_ir_compiler",
+   "draft_id": "conv_7b7430c2ff8e47db",
+   "source_line": "source_to_strategy",
+   "source_message_id": "conv-95da9644b1da",
+   "trace_id": "conv-95da9644b1da"
+  },
+  "risk": {
+   "max_position_pct": 0.2,
+   "risk_per_trade": 0.02,
+   "stop_loss_required": true
+  },
+  "schema_version": "strategy_dsl_v2",
+  "strategy_id": "conv_7b7430c2ff8e47db"
+ },
+ "session": {
+  "revision": 3,
+  "root_trace_id": "conv-95da9644b1da",
+  "status": "compiled"
+ },
+ "validation": {
+  "errors": [],
+  "passed": true,
+  "warnings": []
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "preview": {
+  "dsl_version": "strategy_dsl_v2",
+  "errors": [],
+  "input_hash": "051baba18eed2f26",
+  "overall": {
+   "errors": [],
+   "overall_status": "partial",
+   "sections_with_context_required": 1,
+   "total_estimated_hits": 140505,
+   "total_sections": 2,
+   "warnings": []
+  },
+  "sections": [
+   {
+    "conditions": [
+     {
+      "condition_type": "ma_golden_cross",
+      "estimated_hits": 36312,
+      "has_context_required": false,
+      "notes": "",
+      "params": {
+       "fast_period": 5,
+       "slow_period": 20
+      },
+      "preview_support": "fully_supported"
+     }
+    ],
+    "has_context_required": false,
+    "section": "entry",
+    "total_estimated_hits": 36312
+   },
+   {
+    "conditions": [
+     {
+      "condition_type": "price_cross_ma",
+      "estimated_hits": 103833,
+      "has_context_required": false,
+      "notes": "",
+      "params": {
+       "direction": "below",
+       "ma_period": 10,
+       "timeframe": "D1"
+      },
+      "preview_support": "fully_supported"
+     },
+     {
+      "condition_type": "stop_loss_pct",
+      "estimated_hits": 360,
+      "has_context_required": true,
+      "notes": "Stop loss requires position context (entry_price). Preview returns estimated hit count based on price distribution.",
+      "params": {
+       "value": 0.08
+      },
+      "preview_support": "requires_backtest_context"
+     }
+    ],
+    "has_context_required": true,
+    "section": "exit",
+    "total_estimated_hits": 104193
+   }
+  ],
+  "trace_id": "conv-95da9644b1da"
+ },
+ "success": true,
+ "trace_id": "conv-95da9644b1da"
+}

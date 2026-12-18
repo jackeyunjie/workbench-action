@@ -1,0 +1,10 @@
+{
+ "detail": {
+  "errors": [
+   "BT_DATA_VERSION_NOT_FOUND: nope-v9"
+  ],
+  "success": false,
+  "trace_id": "conv-95da9644b1da-x"
+ },
+ "status_hint": 404
+}

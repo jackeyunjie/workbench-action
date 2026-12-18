@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Upstream clones (pinned by vendor.lock.json, never committed)
+open-skydive/
+freefall/
+vendor/
+
+# Debug captures and images (frame dumps stay off disk by default)
+debug/
+*.jpg
+*.jpeg
+*.png
+runs/
+
+# Signed workflow pack artifacts (regenerate via scripts/sign_workflow_pack.py)
+*.sig
+
+# H10 local report exports (runtime output, never distributed)
+*.report.json

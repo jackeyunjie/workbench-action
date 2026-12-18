@@ -1,0 +1,973 @@
+{
+ "report": {
+  "daily_curve": [
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-02",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-03",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-04",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-05",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-08",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-09",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-10",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-11",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-12",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-15",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-16",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-17",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-18",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-19",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-22",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-23",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-24",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-25",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-26",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": 0.0,
+    "date": "2024-01-29",
+    "portfolio_value": 1000000.0
+   },
+   {
+    "daily_return": -0.00229012488719984,
+    "date": "2024-01-30",
+    "portfolio_value": 997709.8751128002
+   },
+   {
+    "daily_return": -0.038481910841725545,
+    "date": "2024-01-31",
+    "portfolio_value": 959316.0926528003
+   },
+   {
+    "daily_return": -0.0008648675340216578,
+    "date": "2024-02-01",
+    "portfolio_value": 958486.4113094003
+   },
+   {
+    "daily_return": 0.00315947130326341,
+    "date": "2024-02-02",
+    "portfolio_value": 961514.7216205003
+   },
+   {
+    "daily_return": -0.009912877016106473,
+    "date": "2024-02-05",
+    "portfolio_value": 951983.3444359004
+   },
+   {
+    "daily_return": 0.06074581066779764,
+    "date": "2024-02-06",
+    "portfolio_value": 1009812.3444359004
+   },
+   {
+    "daily_return": -0.009470076349029053,
+    "date": "2024-02-07",
+    "portfolio_value": 1000249.3444359004
+   },
+   {
+    "daily_return": -0.018850299782634146,
+    "date": "2024-02-08",
+    "portfolio_value": 981394.3444359004
+   },
+   {
+    "daily_return": 0.03454946822471167,
+    "date": "2024-02-19",
+    "portfolio_value": 1015300.9971549003
+   },
+   {
+    "daily_return": 0.017688350597827758,
+    "date": "2024-02-20",
+    "portfolio_value": 1033259.9971549003
+   },
+   {
+    "daily_return": -0.019933995370685215,
+    "date": "2024-02-21",
+    "portfolio_value": 1012662.9971549003
+   },
+   {
+    "daily_return": 0.00955401750353487,
+    "date": "2024-02-22",
+    "portfolio_value": 1022337.9971549003
+   },
+   {
+    "daily_return": -0.010832069446717389,
+    "date": "2024-02-23",
+    "portfolio_value": 1011263.9609717005
+   },
+   {
+    "daily_return": 0.0015614123126495825,
+    "date": "2024-02-26",
+    "portfolio_value": 1012842.9609717005
+   },
+   {
+    "daily_return": 0.03345928372497904,
+    "date": "2024-02-27",
+    "portfolio_value": 1046731.9609717005
+   },
+   {
+    "daily_return": -0.03455039241032381,
+    "date": "2024-02-28",
+    "portfolio_value": 1010566.9609717005
+   },
+   {
+    "daily_return": 0.026940322661867033,
+    "date": "2024-02-29",
+    "portfolio_value": 1037791.9609717005
+   },
+   {
+    "daily_return": 0.010439471885922069,
+    "date": "2024-03-01",
+    "portfolio_value": 1048625.9609717005
+   },
+   {
+    "daily_return": 0.009089990477793675,
+    "date": "2024-03-04",
+    "portfolio_value": 1058157.9609717005
+   },
+   {
+    "daily_return": -0.0036744946467439947,
+    "date": "2024-03-05",
+    "portfolio_value": 1054269.7652087004
+   },
+   {
+    "daily_return": -0.003550324711492647,
+    "date": "2024-03-06",
+    "portfolio_value": 1050526.7652087004
+   },
+   {
+    "daily_return": -0.02213745270524337,
+    "date": "2024-03-07",
+    "portfolio_value": 1027270.7786283005
+   },
+   {
+    "daily_return": 0.011771969233026957,
+    "date": "2024-03-08",
+    "portfolio_value": 1039363.7786283005
+   },
+   {
+    "daily_return": -0.011248732386104398,
+    "date": "2024-03-11",
+    "portfolio_value": 1027672.2536307005
+   },
+   {
+    "daily_return": -0.0073701927781363264,
+    "date": "2024-03-12",
+    "portfolio_value": 1020098.1110087004
+   },
+   {
+    "daily_return": -0.014199465643728038,
+    "date": "2024-03-13",
+    "portfolio_value": 1005613.2629282005
+   },
+   {
+    "daily_return": -0.001505548957848319,
+    "date": "2024-03-14",
+    "portfolio_value": 1004099.2629282005
+   },
+   {
+    "daily_return": 0.01796435936761546,
+    "date": "2024-03-15",
+    "portfolio_value": 1022137.2629282005
+   },
+   {
+    "daily_return": 0.008312973519484014,
+    "date": "2024-03-18",
+    "portfolio_value": 1030634.2629282005
+   },
+   {
+    "daily_return": -0.0005782846752122004,
+    "date": "2024-03-19",
+    "portfolio_value": 1030038.2629282005
+   },
+   {
+    "daily_return": 0.02414085077704845,
+    "date": "2024-03-20",
+    "portfolio_value": 1054904.2629282004
+   },
+   {
+    "daily_return": 0.01927548151484155,
+    "date": "2024-03-21",
+    "portfolio_value": 1075238.0505482005
+   },
+   {
+    "daily_return": -0.009204648976618551,
+    "date": "2024-03-22",
+    "portfolio_value": 1065340.8617266007
+   },
+   {
+    "daily_return": -0.017303177990961927,
+    "date": "2024-03-25",
+    "portfolio_value": 1046907.0791751005
+   },
+   {
+    "daily_return": 0.02578070254455305,
+    "date": "2024-03-26",
+    "portfolio_value": 1073897.0791751007
+   },
+   {
+    "daily_return": -0.04149196369667639,
+    "date": "2024-03-27",
+    "portfolio_value": 1029338.9805520006
+   },
+   {
+    "daily_return": 0.011167289472935051,
+    "date": "2024-03-28",
+    "portfolio_value": 1040833.9069136006
+   },
+   {
+    "daily_return": 0.009237785141446337,
+    "date": "2024-03-29",
+    "portfolio_value": 1050448.9069136006
+   }
+  ],
+  "data_meta": {
+   "adx_computed_periods": [],
+   "ao_computed": false,
+   "aroon_computed_periods": [],
+   "atr_computed_periods": [],
+   "audit_count": 6,
+   "backtest_mode": "light_real_v1",
+   "bollinger_computed_specs": [],
+   "cci_computed_periods": [],
+   "data_version": "data-p116-foundation-2024-v1",
+   "ema_computed_periods": [],
+   "equity_curve_shape": {
+    "config": {
+     "big_win_pct": 0.08,
+     "compounded_win_max_single_share": 0.6,
+     "grind_drawdown_floor_pct": 0.15,
+     "grind_min_consecutive_losses": 5,
+     "max_single_loss_pct": 0.08,
+     "min_trades_for_verdict": 10,
+     "recovery_tolerance_pct": 0.02
+    },
+    "diagnostics": {
+     "final_equity": 979892.324886,
+     "initial_equity": 1000000.0,
+     "longest_consecutive_loss_run": 9,
+     "max_loss_run_drawdown_pct": 0.095679,
+     "total_net_pnl": -20107.675114,
+     "trade_count": 24,
+     "worst_single_loss_pct_of_equity": 0.025848
+    },
+    "failures": [],
+    "llm_usage": "forbidden",
+    "parameters_pending_user_signoff": false,
+    "profit_modes": [
+     "large_single_win"
+    ],
+    "status": "pass"
+   },
+   "keltner_computed_specs": [],
+   "ma_computed_periods": [
+    5,
+    10,
+    20
+   ],
+   "ma_source": "engine_computed",
+   "macd_computed_specs": [],
+   "momentum_computed_periods": [],
+   "monthly_ma_filter_periods": [],
+   "psar_computed_specs": [],
+   "rsi_computed_periods": [],
+   "stochastic_computed_specs": [],
+   "supertrend_computed_specs": [],
+   "trade_count": 24,
+   "weekly_ma_filter_periods": [],
+   "williams_r_computed_periods": []
+  },
+  "data_version": "data-p116-foundation-2024-v1",
+  "diagnostics": [],
+  "disclaimer": "本平台为内部策略研究工具，所有回测结果与信号仅供参考，不构成投资建议。平台仅展示派生分析结果，不提供原始行情数据导出。本报告仅用于策略研究和工程验收，不构成收益承诺或投资建议；进入模拟/实盘前必须重新通过 DSL 校验、红线检查和审计。",
+  "display": {
+   "can_promote_to_review": true,
+   "is_factory_candidate": false,
+   "primary_label": "谨慎",
+   "promotion_info": null,
+   "score": 49.2
+  },
+  "dsl_version": "strategy_dsl_v2",
+  "elapsed_seconds": null,
+  "errors": [],
+  "evidence_summary": {
+   "audit_record_count": 6,
+   "daily_curve_count": 58,
+   "daily_curve_total_count": 58,
+   "trade_count": 24,
+   "trade_event_count": 28,
+   "trades_truncated": false
+  },
+  "factory_score": null,
+  "metrics": {
+   "aar_drawdown_ratio": 4.758141518327066,
+   "annual_return": 0.2430817940936536,
+   "avg_holding_days": null,
+   "avg_r": -0.03703483930488746,
+   "avg_trade": -837.8197964208131,
+   "cost_total": 14718.801114100002,
+   "expectancy": -837.8197964208131,
+   "initial_capital": 1000000.0,
+   "max_drawdown": -0.05108755028772657,
+   "metric_contract_version": 1,
+   "open_trade_count": null,
+   "profit_factor": 0.8793708073840114,
+   "r_expectancy": -0.03703483930488746,
+   "return_drawdown_ratio": 0.987499040949721,
+   "sharpe_ratio": 0.9264106488497209,
+   "sqn": -0.18718503263785943,
+   "sqn_r": -0.12737960120425984,
+   "total_return": 0.05044890691360063,
+   "total_trades": 24,
+   "trade_count": 24,
+   "turnover": 4.751129383,
+   "win_rate": 0.25
+  },
+  "mode": "light_real_v1",
+  "quality": {
+   "label": "谨慎",
+   "max_drawdown": -0.05108755028772657,
+   "return_drawdown_ratio": 0.987499040949721,
+   "score": 49.2,
+   "score_card": {
+    "max_drawdown": {
+     "contribution": -11.24,
+     "label": "最大回撤",
+     "unit": "percent",
+     "value": -0.05108755028772657
+    },
+    "profit_factor": {
+     "contribution": 2.64,
+     "label": "盈亏因子",
+     "unit": "number",
+     "value": 0.8793708073840114
+    },
+    "return_drawdown_ratio": {
+     "contribution": 1.97,
+     "label": "收益回撤比",
+     "unit": "number",
+     "value": 0.987499040949721
+    },
+    "sqn": {
+     "contribution": -0.75,
+     "label": "系统质量 SQN",
+     "unit": "number",
+     "value": -0.18718503263785943
+    },
+    "sqn_r": {
+     "contribution": -0.51,
+     "label": "R倍数 SQN",
+     "unit": "number",
+     "value": -0.12737960120425984
+    },
+    "total_return": {
+     "contribution": 9.08,
+     "label": "收益",
+     "unit": "percent",
+     "value": 0.05044890691360063
+    },
+    "trade_count": {
+     "contribution": 4.0,
+     "label": "交易样本",
+     "unit": "integer",
+     "value": 24
+    }
+   },
+   "sqn": -0.18718503263785943,
+   "sqn_r": -0.12737960120425984,
+   "suggestions": [
+    "优化出场模块，减少亏损交易拖累",
+    "调整信号组合，提高每笔交易的平均质量",
+    "提高收益回撤比：降低回撤或过滤低质量入场"
+   ],
+   "total_return": 0.05044890691360063,
+   "trade_count": 24,
+   "warnings": [
+    "Profit Factor 小于1，亏损交易吞噬盈利",
+    "SQN 偏低，系统质量不足",
+    "收益回撤比低于1，风险收益不匹配"
+   ],
+   "win_rate": 0.25
+  },
+  "report_version": "workbench_report_v1",
+  "risk_flags": [],
+  "status": "success",
+  "trace_id": "conv-95da9644b1da",
+  "trades": [
+   {
+    "created_at": "2026-12-18 11:19:06.699776",
+    "entry_price": 5.5055,
+    "entry_time": "2024-01-30 00:00:00",
+    "exit_price": 5.3846099999999995,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-01-31 00:00:00",
+    "initial_risk": 15987.972,
+    "mae_pct": 0.02642811733720812,
+    "mfe_pct": 0.0026337299064571715,
+    "pnl": -4999.941962400007,
+    "pnl_pct": -0.025018517482517516,
+    "quantity": 36300.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000012.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000012.SZ:2024-01-30:1"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.703146",
+    "entry_price": 6.28628,
+    "entry_time": "2024-01-30 00:00:00",
+    "exit_price": 6.0839099999999995,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-02-01 00:00:00",
+    "initial_risk": 15992.29632,
+    "mae_pct": 0.042358914970379954,
+    "mfe_pct": 0.005364062688903555,
+    "pnl": -7043.483823600005,
+    "pnl_pct": -0.03523438376909717,
+    "quantity": 31800.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000027.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000027.SZ:2024-01-30:2"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.705084",
+    "entry_price": 10.930919999999999,
+    "entry_time": "2024-01-30 00:00:00",
+    "exit_price": 10.35963,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-01-31 00:00:00",
+    "initial_risk": 15915.419519999998,
+    "mae_pct": 0.056804001858946754,
+    "mfe_pct": 0.007234523718040307,
+    "pnl": -10995.48504599999,
+    "pnl_pct": -0.055269595788826516,
+    "quantity": 18200.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000029.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000029.SZ:2024-01-30:3"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.707003",
+    "entry_price": 18.888869999999997,
+    "entry_time": "2024-01-30 00:00:00",
+    "exit_price": 17.5824,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-01-31 00:00:00",
+    "initial_risk": 15866.6508,
+    "mae_pct": 0.08094025741084554,
+    "mfe_pct": 0.0,
+    "pnl": -14308.075435499974,
+    "pnl_pct": -0.0721416289592759,
+    "quantity": 10500.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000032.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000032.SZ:2024-01-30:4"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.708924",
+    "entry_price": 5.515509999999999,
+    "entry_time": "2024-01-30 00:00:00",
+    "exit_price": 5.36463,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-01-31 00:00:00",
+    "initial_risk": 15928.792879999997,
+    "mae_pct": 0.028195035454563356,
+    "mfe_pct": 0.0116924817469284,
+    "pnl": -6054.2045416999645,
+    "pnl_pct": -0.030406344472224518,
+    "quantity": 36100.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000498.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000498.SZ:2024-01-30:5"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.710800",
+    "entry_price": 4.86486,
+    "entry_time": "2024-01-31 00:00:00",
+    "exit_price": 4.40559,
+    "exit_reason": "stop_loss_pct",
+    "exit_time": "2024-02-05 00:00:00",
+    "initial_risk": 15334.03872,
+    "mae_pct": 0.11405466961022528,
+    "mfe_pct": 0.0031121142232252747,
+    "pnl": -18656.860572,
+    "pnl_pct": -0.09733566433566435,
+    "quantity": 39400.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000539.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000539.SZ:2024-01-31:6"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.712681",
+    "entry_price": 3.1931899999999995,
+    "entry_time": "2024-01-31 00:00:00",
+    "exit_price": 2.997,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-02-05 00:00:00",
+    "initial_risk": 15352.85752,
+    "mae_pct": 0.060500627898746884,
+    "mfe_pct": 0.04910763217973268,
+    "pnl": -12364.718394699978,
+    "pnl_pct": -0.06442953504176063,
+    "quantity": 60100.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000637.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000637.SZ:2024-01-31:7"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.714578",
+    "entry_price": 8.15815,
+    "entry_time": "2024-01-31 00:00:00",
+    "exit_price": 8.05194,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-02-02 00:00:00",
+    "initial_risk": 15337.321999999998,
+    "mae_pct": 0.04267511629474814,
+    "mfe_pct": 0.022290592842740174,
+    "pnl": -3085.763544499977,
+    "pnl_pct": -0.016095448968209587,
+    "quantity": 23500.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000729.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000729.SZ:2024-01-31:8"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.716500",
+    "entry_price": 3.83383,
+    "entry_time": "2024-02-01 00:00:00",
+    "exit_price": 3.95604,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-02-19 00:00:00",
+    "initial_risk": 15335.32,
+    "mae_pct": 0.02708257799641608,
+    "mfe_pct": 0.46068031185524655,
+    "pnl": 5505.257449999996,
+    "pnl_pct": 0.028719361317533623,
+    "quantity": 50000.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000972.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000972.SZ:2024-02-01:9"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.718364",
+    "entry_price": 56.55649999999999,
+    "entry_time": "2024-02-01 00:00:00",
+    "exit_price": 60.639300000000006,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-02-23 00:00:00",
+    "initial_risk": 14930.916,
+    "mae_pct": 0.01143104682927685,
+    "mfe_pct": 0.14893955601920225,
+    "pnl": 12870.415173000043,
+    "pnl_pct": 0.06895981558264767,
+    "quantity": 3300.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "300124.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:300124.SZ:2024-02-01:10"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.720190",
+    "entry_price": 60.29022999999999,
+    "entry_time": "2024-02-02 00:00:00",
+    "exit_price": 54.60534,
+    "exit_reason": "stop_loss_pct",
+    "exit_time": "2024-02-05 00:00:00",
+    "initial_risk": 14951.977039999998,
+    "mae_pct": 0.10433249300923197,
+    "mfe_pct": 0.0,
+    "pnl": -18170.826424099963,
+    "pnl_pct": -0.09722233454740493,
+    "quantity": 3100.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "301293.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:301293.SZ:2024-02-02:11"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.722064",
+    "entry_price": 112.112,
+    "entry_time": "2024-02-05 00:00:00",
+    "exit_price": 164.835,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-13 00:00:00",
+    "initial_risk": 15247.232,
+    "mae_pct": 0.020622234907949174,
+    "mfe_pct": 0.6046453546453547,
+    "pnl": 88876.93738000003,
+    "pnl_pct": 0.4663243131868134,
+    "quantity": 1700.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "300308.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:300308.SZ:2024-02-05:12"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.724013",
+    "entry_price": 22.762739999999997,
+    "entry_time": "2024-02-05 00:00:00",
+    "exit_price": 25.40457,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-07 00:00:00",
+    "initial_risk": 15114.459359999997,
+    "mae_pct": 0.041855242382946814,
+    "mfe_pct": 0.1927386597571295,
+    "pnl": 21302.03475960002,
+    "pnl_pct": 0.11275049541487549,
+    "quantity": 8300.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "600771.SH",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:600771.SH:2024-02-05:13"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.725913",
+    "entry_price": 5.895889999999999,
+    "entry_time": "2024-02-19 00:00:00",
+    "exit_price": 5.97402,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-05 00:00:00",
+    "initial_risk": 15565.149599999997,
+    "mae_pct": 0.016263871951477885,
+    "mfe_pct": 0.0617565795834049,
+    "pnl": 1970.4995310000522,
+    "pnl_pct": 0.010127751196172518,
+    "quantity": 33000.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "000987.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:000987.SZ:2024-02-19:14"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.727752",
+    "entry_price": 8.59859,
+    "entry_time": "2024-02-23 00:00:00",
+    "exit_price": 8.4915,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-07 00:00:00",
+    "initial_risk": 16234.13792,
+    "mae_pct": 0.04054036766493108,
+    "mfe_pct": 0.10948422939109778,
+    "pnl": -3151.847661199987,
+    "pnl_pct": -0.015531949656862285,
+    "quantity": 23600.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "300134.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:300134.SZ:2024-02-23:15"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.729608",
+    "entry_price": 8.438429999999999,
+    "entry_time": "2024-03-05 00:00:00",
+    "exit_price": 8.37162,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-07 00:00:00",
+    "initial_risk": 16876.859999999997,
+    "mae_pct": 0.009294382959863283,
+    "mfe_pct": 0.029812417712773702,
+    "pnl": -2321.221874999962,
+    "pnl_pct": -0.011003098325162204,
+    "quantity": 25000.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "002066.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:002066.SZ:2024-03-05:16"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.731509",
+    "entry_price": 2.33233,
+    "entry_time": "2024-03-07 00:00:00",
+    "exit_price": 2.2977,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-12 00:00:00",
+    "initial_risk": 16736.80008,
+    "mae_pct": 0.01814923274150732,
+    "mfe_pct": 0.011863672807878853,
+    "pnl": -3749.2706432999944,
+    "pnl_pct": -0.017921087067438973,
+    "quantity": 89700.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "002086.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:002086.SZ:2024-03-07:17"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.733393",
+    "entry_price": 4.19419,
+    "entry_time": "2024-03-07 00:00:00",
+    "exit_price": 4.065930000000001,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-27 00:00:00",
+    "initial_risk": 16508.33184,
+    "mae_pct": 0.06298951645013691,
+    "mfe_pct": 0.04430176029221376,
+    "pnl": -6938.7311531999585,
+    "pnl_pct": -0.03362535340554414,
+    "quantity": 49200.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "600149.SH",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:600149.SH:2024-03-07:18"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.735244",
+    "entry_price": 14.904889999999998,
+    "entry_time": "2024-03-07 00:00:00",
+    "exit_price": 14.46552,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-11 00:00:00",
+    "initial_risk": 16335.75944,
+    "mae_pct": 0.037228721580635525,
+    "mfe_pct": 0.00235560275855785,
+    "pnl": -6641.54481409998,
+    "pnl_pct": -0.03252518421806525,
+    "quantity": 13700.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "601808.SH",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:601808.SH:2024-03-07:19"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.737107",
+    "entry_price": 3.83383,
+    "entry_time": "2024-03-11 00:00:00",
+    "exit_price": 4.14585,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-27 00:00:00",
+    "initial_risk": 16439.46304,
+    "mae_pct": 0.01404078949770857,
+    "mfe_pct": 0.3589543615653277,
+    "pnl": 16057.139117600022,
+    "pnl_pct": 0.07813948218882955,
+    "quantity": 53600.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "603021.SH",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:603021.SH:2024-03-11:20"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.739000",
+    "entry_price": 3.1031,
+    "entry_time": "2024-03-12 00:00:00",
+    "exit_price": 2.9670300000000003,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-22 00:00:00",
+    "initial_risk": 16384.368000000002,
+    "mae_pct": 0.04289259127968798,
+    "mfe_pct": 0.024781669942960327,
+    "pnl": -9599.349143999978,
+    "pnl_pct": -0.04687076923076912,
+    "quantity": 66000.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "002374.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:002374.SZ:2024-03-12:21"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.740892",
+    "entry_price": 6.4064,
+    "entry_time": "2024-03-13 00:00:00",
+    "exit_price": null,
+    "exit_reason": null,
+    "exit_time": null,
+    "initial_risk": null,
+    "mae_pct": null,
+    "mfe_pct": null,
+    "pnl": null,
+    "pnl_pct": null,
+    "quantity": 31600.0,
+    "side": "long",
+    "status": "open",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "300555.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:300555.SZ:2024-03-13:22"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.742704",
+    "entry_price": 1729.17745,
+    "entry_time": "2024-03-13 00:00:00",
+    "exit_price": 1707.291,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-21 00:00:00",
+    "initial_risk": 13833.4196,
+    "mae_pct": 0.020858154262883784,
+    "mfe_pct": 0.0032747072892952717,
+    "pnl": -2720.7504484999968,
+    "pnl_pct": -0.015734362303302052,
+    "quantity": 100.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "600519.SH",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:600519.SH:2024-03-13:23"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.744568",
+    "entry_price": 18.978959999999997,
+    "entry_time": "2024-03-22 00:00:00",
+    "exit_price": 18.13185,
+    "exit_reason": "price_cross_ma",
+    "exit_time": "2024-03-25 00:00:00",
+    "initial_risk": 17005.148159999997,
+    "mae_pct": 0.044731639668348436,
+    "mfe_pct": 0.007958286439299196,
+    "pnl": -10129.503753599969,
+    "pnl_pct": -0.04765382181110016,
+    "quantity": 11200.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "002555.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:002555.SZ:2024-03-22:24"
+   },
+   {
+    "created_at": "2026-12-18 11:19:06.746381",
+    "entry_price": 3.1531499999999997,
+    "entry_time": "2024-03-25 00:00:00",
+    "exit_price": 2.77722,
+    "exit_reason": "stop_loss_pct",
+    "exit_time": "2024-03-27 00:00:00",
+    "initial_risk": 16875.658799999997,
+    "mae_pct": 0.12151340722769284,
+    "mfe_pct": 0.0,
+    "pnl": -25758.379287899996,
+    "pnl_pct": -0.12210903096903096,
+    "quantity": 66900.0,
+    "side": "long",
+    "status": "closed",
+    "strategy_id": "conv_7b7430c2ff8e47db",
+    "symbol": "300157.SZ",
+    "trace_id": "conv-95da9644b1da",
+    "trade_id": "conv-95da9644b1da:300157.SZ:2024-03-25:25"
+   }
+  ],
+  "warnings": []
+ },
+ "success": true,
+ "trace_id": "conv-95da9644b1da"
+}

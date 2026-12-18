@@ -1,0 +1,62 @@
+workbench-action
+================
+
+Copyright (c) 2026 jackeyunjie. Released under the MIT License; see LICENSE.
+
+This product includes or depends on software developed by third parties.
+The attributions below are verified against license metadata and license
+texts available in the local development environment at the time of
+packaging; no attribution content is invented.
+
+Runtime dependencies
+--------------------
+
+- mcp (Model Context Protocol Python SDK) 1.30.0
+  MIT License -- Anthropic, PBC.
+
+- Pillow 13.0.0
+  MIT-CMU (PIL Software License) -- Jeffrey A. Clark (aclark) and contributors.
+
+- httpx 0.29.0
+  BSD 3-Clause License -- Encode OSS Ltd (Tom Christie).
+
+Development dependencies
+------------------------
+
+- pytest 9.2.0
+  MIT License -- Holger Krekel and contributors.
+
+Referenced upstream verification projects
+-----------------------------------------
+
+- Open Skydive (pinned in vendor.lock.json at commit
+  2cf394e8f935f0ac3c2e3b9047c1d0f1460cc88b) and Freefall (pinned at commit
+  8fc22dd0255aebf05d1aa777dd2920ebdcdd4721) are used only as local
+  verification fixtures. Both are MIT License projects; the license text
+  below is copied verbatim from the pinned Open Skydive checkout
+  (`.work/skydive-poc/open-skydive/LICENSE`):
+
+  MIT License
+
+  Copyright (c) 2026 Freefall contributors (original work,
+  https://github.com/walidboulanouar/freefall)
+  Copyright (c) 2026 Open Skydive contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a
+  copy of this software and associated documentation files (the
+  "Software"), to deal in the Software without restriction, including
+  without limitation the rights to use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell copies of the Software, and to
+  permit persons to whom the Software is furnished to do so, subject to
+  the following conditions:
+
+  The above copyright notice and this permission notice shall be included
+  in all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+  SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

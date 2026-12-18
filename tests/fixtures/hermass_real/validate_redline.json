@@ -1,0 +1,35 @@
+{
+ "red_line_result": {
+  "passed": false,
+  "triggered_rules": [
+   "RL_EXIT_MUST_HAVE_STOP_LOSS"
+  ]
+ },
+ "success": false,
+ "trace_id": "conv-95da9644b1da-probe",
+ "validation": {
+  "dsl_version": "strategy_dsl_v2",
+  "errors": [
+   {
+    "code": "RL_EXIT_MUST_HAVE_STOP_LOSS",
+    "detail": {},
+    "level": "red_line",
+    "message": "缺少止损保护：出场条件必须包含明确的止损或跟踪止损",
+    "path": "exit",
+    "suggestion": "添加止损条件，例如'止损8%'或'ATR跟踪止损2倍'（止损是策略与环境错配时的确定性退出，缺它就没有完整的适应性表达）"
+   }
+  ],
+  "input_hash": "",
+  "level": "red_line",
+  "output_hash": "",
+  "passed": false,
+  "red_line_result": {
+   "passed": false,
+   "triggered_rules": [
+    "RL_EXIT_MUST_HAVE_STOP_LOSS"
+   ]
+  },
+  "trace_id": "conv-95da9644b1da-probe",
+  "warnings": []
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "pinned_by": "workbench-action M0 execution kernel",
+  "upstreams": {
+    "open-skydive": {
+      "repo": "git@github.com:Anil-matcha/open-skydive.git",
+      "commit": "2cf394e8f935f0ac3c2e3b9047c1d0f1460cc88b",
+      "license": "MIT",
+      "role": "execution client + brain + FixtureApp harness (pinned for the M0 e2e chain)"
+    },
+    "freefall": {
+      "repo": "git@github.com:walidboulanouar/freefall.git",
+      "commit": "8fc22dd0255aebf05d1aa777dd2920ebdcdd472a",
+      "license": "MIT",
+      "role": "evaluation baseline for the execution-client comparison"
+    }
+  }
+}
