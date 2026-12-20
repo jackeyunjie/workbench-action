@@ -9,8 +9,14 @@ import json
 import os
 import re
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Mapping
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None
 
 from .errors import DuplicateRunError
 
@@ -100,37 +106,78 @@ class EvidenceWriter:
         self._rows: list[dict[str, Any]] = []
         self._seen: set[tuple[str, str]] = set()
         self._terminal: set[str] = set()
-        if self._path.exists():
-            for line in self._path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    row = json.loads(line)
-                    self._rows.append(row)
-                    self._index(row)
+        self._signature: tuple[int, int] | None = None
+        self._lock = threading.RLock()
+        self._reload()
+
+    def _reload(self) -> None:
+        if not self._path.exists():
+            self._rows = []
+            self._seen = set()
+            self._terminal = set()
+            self._signature = None
+            return
+        stat = self._path.stat()
+        signature = (stat.st_mtime_ns, stat.st_size)
+        if signature == self._signature:
+            return
+        rows: list[dict[str, Any]] = []
+        seen: set[tuple[str, str]] = set()
+        terminal: set[str] = set()
+        for line in self._path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                rows.append(row)
+                run_id, event = str(row["run_id"]), str(row["event"])
+                seen.add((run_id, event))
+                if event in _TERMINAL_EVENTS:
+                    terminal.add(run_id)
+        self._rows = rows
+        self._seen = seen
+        self._terminal = terminal
+        self._signature = signature
 
     def append(self, run_id: str, event: str, payload: Mapping[str, Any]) -> None:
         run_id = str(run_id)
         event = str(event)
-        if (run_id, event) in self._seen or (
-            event in _TERMINAL_EVENTS and run_id in self._terminal
-        ):
-            raise DuplicateRunError(f"{run_id}/{event}")
-        row: dict[str, Any] = {
-            "run_id": run_id,
-            "event": event,
-            "payload": _redact(payload or {}),
-        }
-        jpeg = _extract_jpeg(payload) if self._include_debug_image else None
-        self._rows.append(row)
-        try:
-            if jpeg is not None:
-                name = f"debug-image-{len(self._rows) - 1:06d}.jpeg"
-                self._write_bytes(name, jpeg)
-                row["debug_image"] = name
-            self._write_rows()
-        except BaseException:
-            self._rows.pop()
-            raise
-        self._index(row)
+        with self._lock:
+            lock_fd = None
+            try:
+                if fcntl is not None:
+                    lock_fd = os.open(
+                        str(self._path) + ".lock",
+                        os.O_CREAT | os.O_RDWR,
+                        0o600,
+                    )
+                    fcntl.flock(lock_fd, fcntl.LOCK_EX)
+                self._reload()
+                if (run_id, event) in self._seen or (
+                    event in _TERMINAL_EVENTS and run_id in self._terminal
+                ):
+                    raise DuplicateRunError(f"{run_id}/{event}")
+                row: dict[str, Any] = {
+                    "run_id": run_id,
+                    "event": event,
+                    "payload": _redact(payload or {}),
+                }
+                jpeg = _extract_jpeg(payload) if self._include_debug_image else None
+                self._rows.append(row)
+                try:
+                    if jpeg is not None:
+                        name = f"debug-image-{len(self._rows) - 1:06d}.jpeg"
+                        self._write_bytes(name, jpeg)
+                        row["debug_image"] = name
+                    self._write_rows()
+                except BaseException:
+                    self._rows.pop()
+                    raise
+                self._index(row)
+            finally:
+                if lock_fd is not None:
+                    try:
+                        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                    finally:
+                        os.close(lock_fd)
 
     def _index(self, row: Mapping[str, Any]) -> None:
         run_id, event = str(row["run_id"]), str(row["event"])
@@ -149,6 +196,9 @@ class EvidenceWriter:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 handle.write(text)
             os.replace(tmp, self._path)
+            os.chmod(self._path, 0o600)
+            stat = self._path.stat()
+            self._signature = (stat.st_mtime_ns, stat.st_size)
         except BaseException:
             self._unlink(tmp)
             raise

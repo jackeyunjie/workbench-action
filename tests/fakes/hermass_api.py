@@ -626,6 +626,19 @@ class FakeHermassApi:
         trace_id = path[len(RUNS_PATH) + 1:-len("/report")]
         record = self.template_runs.get(trace_id)
         if record is None:
+            evidence = self.run_evidence.get(trace_id)
+            summary = evidence.get("summary") if isinstance(evidence, dict) else None
+            if isinstance(summary, dict) and summary.get("has_backtest"):
+                record = {
+                    "trace_id": trace_id,
+                    "template_id": "backtest",
+                    "data_version": self.backtest_data_version,
+                    "metrics": {
+                        "trade_count": summary.get("trade_count", 0),
+                        "total_trades": summary.get("trade_count", 0),
+                    },
+                }
+        if record is None:
             self._reply(handler, 404, {"detail": "not found"})
             return
         if self.report_done_only:

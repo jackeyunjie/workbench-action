@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "description": "Synthetic Chinese/mixed-English TTS corpus for Workbench Voice ASR comparison (macOS say Tingting).",
+  "cases": [
+    {
+      "id": "count10_normal",
+      "tags": [
+        "numbers",
+        "zh"
+      ],
+      "text": "一、二、三、四、五、六、七、八、九、十。",
+      "expected": "一、二、三、四、五、六、七、八、九、十。",
+      "rate": 180,
+      "apple_baseline": "12345678 90"
+    },
+    {
+      "id": "count20_fast",
+      "tags": [
+        "numbers",
+        "zh",
+        "fast"
+      ],
+      "text": "一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十",
+      "expected": "一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十",
+      "rate": 330,
+      "apple_baseline": "12345678 90 10 10 20 30 40 50 60 70 89 20"
+    },
+    {
+      "id": "mixed_hermass_templates",
+      "tags": [
+        "mixed",
+        "english",
+        "zh"
+      ],
+      "text": "帮我打开 Hermass 策略模板库，做一次轻量回测。",
+      "expected": "帮我打开 Hermass 策略模板库，做一次轻量回测。",
+      "rate": 200,
+      "apple_baseline": "帮我打开人策略模板库做一次清量回测"
+    },
+    {
+      "id": "mixed_vibe_platforms",
+      "tags": [
+        "mixed",
+        "english",
+        "platforms",
+        "zh"
+      ],
+      "text": "帮我打开 GitHub，看一下 TikTok、Instagram 和小红书的发布排期，再做一个 Hermass 轻量回测。",
+      "expected": "帮我打开 GitHub，看一下 TikTok、Instagram 和小红书的发布排期，再做一个 Hermass 轻量回测。",
+      "rate": 190,
+      "apple_baseline": null
+    },
+    {
+      "id": "person_org_names",
+      "tags": [
+        "zh",
+        "names"
+      ],
+      "text": "请帮我把这份材料发给李老师，并抄送王教授和专利局。",
+      "expected": "请帮我把这份材料发给李老师，并抄送王教授和专利局。",
+      "rate": 190,
+      "apple_baseline": null
+    },
+    {
+      "id": "long_schedule",
+      "tags": [
+        "zh",
+        "long"
+      ],
+      "text": "帮我把今天下午的会议安排到三点半，提醒我带上笔记本电脑和合同。",
+      "expected": "帮我把今天下午的会议安排到三点半，提醒我带上笔记本电脑和合同。",
+      "rate": 190,
+      "apple_baseline": null
+    },
+    {
+      "id": "english_sentence",
+      "tags": [
+        "en",
+        "english"
+      ],
+      "text": "Please open GitHub and check the pull request.",
+      "expected": "Please open GitHub and check the pull request.",
+      "rate": 180,
+      "apple_baseline": null
+    }
+  ]
+}

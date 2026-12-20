@@ -1,0 +1,102 @@
+"""Readable user-facing messages and confirmation cards for voice workflows."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+ERROR_MESSAGES: dict[str, str] = {
+    "invalid_transcript": "语音草稿为空或过长，未做任何匹配。",
+    "no_match": "没有匹配到已注册工作流；未执行任何动作。可换一种说法或查看候选词。",
+    "ambiguous": "匹配到多个候选工作流；请明确说出其中一个工作流名称或编号。",
+    "ERR_CONFIRMATION_REQUIRED": "需要你明确确认这份方案后才能继续；当前未执行任何动作。",
+    "ERR_CONFIRMATION_TOKEN": "确认令牌与当前方案不匹配；请重新生成方案后再确认。",
+    "ERR_VOICE_PROPOSAL_EXPIRED": "这份待确认方案已过期；请重新语音匹配。",
+    "ERR_VOICE_PROPOSAL_NOT_FOUND": "未找到待确认方案（可能已执行、过期或已被消费）；请重新生成方案。",
+    "ERR_VOICE_GRANT_TTL": "授权有效期不合法（需在 30–3600 秒之间）。",
+    "ERR_WORKFLOW_GRANT": "该 R2 工作流需要与当前方案精确绑定的有效授权；当前未执行。",
+    "ERR_FORBIDDEN": "该风险级别（R3/R4）禁止自动执行；请人工处理。",
+    "ERR_READBACK_FAILED": "执行已返回，但独立回读未通过，已按失败记录且不会重试。",
+    "ERR_VOICE_EXECUTOR_UNAVAILABLE": "本地执行器不可用（本地 Hermass 未连接或配置被拒绝）；未执行。",
+    "ERR_VOICE_WORKFLOW_UNAVAILABLE": "语音工作流服务暂不可用；未执行。",
+    "bridge_unavailable": "本地语音桥未运行；请先运行 workbench-voice start。",
+    "timeout": "在等待时间内没有收到语音草稿；未执行任何动作。",
+    "ERR_HERMASS_UNSUPPORTED": "该工作流当前不受本地执行器支持；未执行。",
+    "ERR_HERMASS_HTTP": "本地 Hermass 返回了错误响应；未完成执行或回读。",
+    "ERR_HERMASS_TIMEOUT": "本地 Hermass 超时；未完成执行或回读。",
+    "ERR_HERMASS_INCOMPLETE": "本地 Hermass 响应不完整，不能作为成功证明。",
+    "ERR_HERMASS_VALIDATION_FAILED": "红线或预览校验未通过；未继续执行。",
+    "pending_unavailable": "读取待确认方案失败；未签发任何授权。",
+    "mismatches_unavailable": "读取误匹配样本失败。",
+    "approve_unavailable": "授权命令暂不可用；未签发任何授权。",
+}
+
+_RISK_TEXT = {
+    "R0": "无副作用，可直接执行。",
+    "R1": "只读低风险，无需额外授权。",
+    "R2": "只读研究类操作，但会在本地 Hermass 生成编译/回测/报告记录；确认后签发与本次方案精确绑定的短期授权。",
+    "R3": "高风险操作，首版禁止自动执行，只能人工接管。",
+    "R4": "安全限制或未授权数据，始终拒绝。",
+}
+
+
+def error_message(code: str | None) -> str:
+    if not code:
+        return "操作未完成；未执行任何未授权动作。"
+    return ERROR_MESSAGES.get(code, f"操作未完成（{code}）；未执行任何未授权动作。")
+
+
+def attach_message(result: Mapping[str, Any]) -> dict[str, Any]:
+    out = dict(result)
+    status = out.get("status")
+    code = out.get("code")
+    if code and not out.get("message"):
+        out["message"] = error_message(str(code))
+    elif status == "timeout" and "message" not in out:
+        out["message"] = ERROR_MESSAGES["timeout"]
+    elif status == "no_match" and "message" not in out:
+        out["message"] = ERROR_MESSAGES["no_match"]
+    elif status == "ambiguous" and "message" not in out:
+        out["message"] = ERROR_MESSAGES["ambiguous"]
+    elif status == "manual_takeover" and "message" not in out:
+        out["message"] = ERROR_MESSAGES["ERR_FORBIDDEN"]
+    elif status == "forbidden" and "message" not in out:
+        out["message"] = ERROR_MESSAGES["ERR_FORBIDDEN"]
+    return out
+
+
+def build_confirmation_card(proposal: Mapping[str, Any]) -> dict[str, Any]:
+    workflow_id = str(proposal.get("workflow_id") or "")
+    title = str(proposal.get("title") or "")
+    risk_code = str(proposal.get("risk_code") or "")
+    entry = str(proposal.get("entry") or "")
+    grant_required = bool(proposal.get("grant_required"))
+    parsed = proposal.get("parsed_params") or []
+    warnings = proposal.get("param_warnings") or []
+    if parsed:
+        param_text = "；".join(
+            f"{item.get('label') or item.get('field')}={item.get('display', item.get('value'))}"
+            for item in parsed
+        )
+    else:
+        action = proposal.get("proposed_action") or {}
+        param_text = str(action.get("input") or {})
+    action_line = f"{entry} · {param_text}"
+    what_to_confirm = [
+        f"工作流：{workflow_id} {title}",
+        f"动作与参数：{action_line}",
+        f"风险：{risk_code}（{_RISK_TEXT.get(risk_code, '按当前风险策略处理')}）",
+    ]
+    if grant_required:
+        what_to_confirm.append(
+            f"授权范围：仅本次 run_id 与 input_hash，有效期约 {int(float(proposal.get('expires_in_s') or 0))} 秒"
+        )
+    if warnings:
+        what_to_confirm.append("参数提示：" + "；".join(str(w) for w in warnings))
+    return {
+        "title": f"{workflow_id} · {title} · {risk_code}",
+        "action": action_line,
+        "risk": f"{risk_code}：{_RISK_TEXT.get(risk_code, '按当前风险策略处理')}",
+        "what_to_confirm": what_to_confirm,
+        "question": f"确认执行 {workflow_id}（{title}）吗？",
+        "reply_hint": "只有你明确回复确认后才签发本次短期授权并执行；回复其他内容不会执行。",
+    }

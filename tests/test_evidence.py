@@ -229,3 +229,19 @@ def test_reopen_debug_image_does_not_overwrite_earlier_image(tmp_path):
     assert (tmp_path / rows[2]["debug_image"]).read_bytes() == second
     images = list(tmp_path.glob("*.jpeg"))
     assert len(images) == 2
+
+
+def test_two_writers_do_not_clobber_each_other_and_mode_is_private(tmp_path):
+    path = tmp_path / "evidence.jsonl"
+    first = EvidenceWriter(path)
+    second = EvidenceWriter(path)
+    first.append("run-a", "started", {})
+    second.append("run-b", "started", {})
+    first.append("run-a", "finished", {})
+    rows = _read_rows(path)
+    assert [(row["run_id"], row["event"]) for row in rows] == [
+        ("run-a", "started"),
+        ("run-b", "started"),
+        ("run-a", "finished"),
+    ]
+    assert (path.stat().st_mode & 0o777) == 0o600

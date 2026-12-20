@@ -9,6 +9,10 @@ dependencies = [
     "pillow==13.0.0",
 ]
 
+[project.scripts]
+workbench-voice = "workbench_action.voice.cli:main"
+workbench-voice-mcp = "workbench_action.voice.mcp_server:main"
+
 [dependency-groups]
 dev = [
     "pytest==9.2.0",

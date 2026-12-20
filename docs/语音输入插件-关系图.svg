@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1320" viewBox="0 0 1900 1320">
+<rect width="1900" height="1320" fill="#F4F7FB"/>
+<text x="70" y="78" font-family="Hiragino Sans GB, sans-serif" font-size="44" font-weight="700" fill="#14213D">Workbench Voice × EasyInput × Kimi Code 关系图</text>
+<text x="72" y="122" font-family="Hiragino Sans GB, sans-serif" font-size="25" fill="#4B5B74">第一阶段：蓝牙耳机拾音 · 本地转写 · 用户确认 · 授权执行</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="300" y1="330" x2="420" y2="450" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="920" y1="330" x2="1050" y2="450" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="390" y1="640" x2="345" y2="785" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="620" y1="870" x2="760" y2="870" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1260" y1="870" x2="1400" y2="870" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M 1660 545 L 1840 545 L 1840 1155 L 620 1155" fill="none" stroke="#1D4ED8" stroke-width="4" stroke-dasharray="11 10" marker-end="url(#arrow)"/>
+<text x="760" y="830" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#4B5B74">publish →</text>
+<text x="1020" y="835" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#6D28D9">listen / MCP</text>
+<text x="958" y="900" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#4B5B74">等待一轮草稿</text>
+<text x="1320" y="672" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#1D4ED8">最终文字复制（用户确认前不提交）</text>
+<text x="1160" y="833" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#BE123C">R0–R4</text>
+<rect x="70" y="165" width="520" height="165" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="165" rx="6" fill="#1D4ED8"/>
+<text x="104" y="210" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">蓝牙耳机 / 系统默认麦克风</text>
+<text x="104" y="251" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">macOS「声音 → 输入」</text>
+<text x="104" y="282" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">主要拾音 · HFP 通话带宽</text>
+<text x="104" y="313" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">语音采集</text>
+<rect x="680" y="165" width="520" height="165" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="680" y="165" width="12" height="165" rx="6" fill="#0F766E"/>
+<text x="714" y="210" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">EasyInput V2.0</text>
+<text x="714" y="251" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">S1–S8 · 编码器 · LED</text>
+<text x="714" y="282" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">蓝牙/USB HID 物理控制台</text>
+<text x="714" y="313" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">Ctrl+Option+Space 热键映射（待实板确认）</text>
+<rect x="1290" y="165" width="540" height="165" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="1290" y="165" width="12" height="165" rx="6" fill="#9A6700"/>
+<text x="1324" y="210" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">边界说明</text>
+<text x="1324" y="251" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">EasyInput 当前是 HID 键盘入口</text>
+<text x="1324" y="282" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">不是即插即用 USB 麦克风</text>
+<text x="1324" y="313" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">板载 I2S 麦克风 GPIO9/10/11</text>
+<rect x="240" y="450" width="1420" height="190" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="240" y="450" width="12" height="190" rx="6" fill="#1D4ED8"/>
+<text x="274" y="495" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">macOS 语音伴侣  Workbench Voice</text>
+<text x="274" y="536" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">全局热键 Ctrl+Option+Space · AVAudioEngine 录音 · zh-CN Apple Speech</text>
+<text x="274" y="567" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">候选文字只进入剪贴板；不合成 Cmd+V，不按 Enter，不自动提交</text>
+<rect x="70" y="785" width="550" height="185" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="785" width="12" height="185" rx="6" fill="#0F766E"/>
+<text x="104" y="830" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">本地语音桥  Unix Socket</text>
+<text x="104" y="871" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">目录 0700 · Socket 0600 · 仅当前用户</text>
+<text x="104" y="902" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">一次性草稿 · 120 秒过期 · 队列有界</text>
+<text x="104" y="933" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">状态接口不返回正文</text>
+<rect x="760" y="785" width="500" height="185" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="760" y="785" width="12" height="185" rx="6" fill="#6D28D9"/>
+<text x="794" y="830" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">Kimi Code 插件 / MCP</text>
+<text x="794" y="871" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">/workbench-action-voice:listen</text>
+<text x="794" y="902" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">voice_bridge_status</text>
+<text x="794" y="933" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">listen_for_voice（只取文字草稿）</text>
+<rect x="1400" y="785" width="430" height="185" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="1400" y="785" width="12" height="185" rx="6" fill="#BE123C"/>
+<text x="1434" y="830" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">Workbench Action</text>
+<text x="1434" y="871" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">R0–R4 策略与精确授权</text>
+<text x="1434" y="902" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">连接器 · 独立回读</text>
+<text x="1434" y="933" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">脱敏证据与失败恢复</text>
+<rect x="70" y="1075" width="550" height="165" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="1075" width="12" height="165" rx="6" fill="#1D4ED8"/>
+<text x="104" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">剪贴板 → Kimi Code 输入框</text>
+<text x="104" y="1161" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">用户按 Cmd+V 粘贴、检查并编辑</text>
+<text x="104" y="1192" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">用户自己按 Enter 提交</text>
+<text x="104" y="1223" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">最终文字不是自动执行命令</text>
+<rect x="760" y="1075" width="1070" height="165" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="760" y="1075" width="12" height="165" rx="6" fill="#9A6700"/>
+<text x="794" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="29" font-weight="700" fill="#14213D">安全边界</text>
+<text x="794" y="1161" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">原始音频不落盘 · 桥只服务当前用户 · 不自动粘贴/发送 · R3/R4 禁止自动执行</text>
+<text x="794" y="1192" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">语音草稿是不可信输入：R2 仍需精确授权；失败、超时、过期均关闭处理</text>
+<text x="794" y="1223" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">EasyInput 与 QCA 保持原链路；Kimi Code / QCA 模式不得同时触发</text>
+</svg>

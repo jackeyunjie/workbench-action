@@ -1,0 +1,26 @@
+{
+  "name": "workbench-action-voice",
+  "version": "0.1.0",
+  "description": "Local voice draft ingress for Workbench Action in Kimi Code",
+  "license": "MIT",
+  "interface": {
+    "displayName": "Workbench Voice",
+    "shortDescription": "等待本地语音伴侣送入一轮草稿，再由 Workbench Action 按授权链处理",
+    "longDescription": "只接收入口草稿并保留 R0–R4 风险边界；不直接访问麦克风，不自动提交副作用。",
+    "developerName": "Workbench Action",
+    "defaultLocale": "zh-CN"
+  },
+  "skills": "./kimi-plugin/skills/",
+  "commands": "./kimi-plugin/commands/",
+  "mcpServers": {
+    "voice": {
+      "command": "./kimi-plugin/bin/voice-mcp.sh",
+      "args": [],
+      "cwd": "./",
+      "toolTimeoutMs": 130000
+    }
+  },
+  "sessionStart": {
+    "skill": "voice-input"
+  }
+}

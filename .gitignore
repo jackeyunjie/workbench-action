@@ -27,6 +27,7 @@ debug/
 *.jpg
 *.jpeg
 *.png
+!docs/*.png
 runs/
 
 # Signed workflow pack artifacts (regenerate via scripts/sign_workflow_pack.py)

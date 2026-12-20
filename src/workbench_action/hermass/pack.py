@@ -76,7 +76,8 @@ REQUIRED_WORKFLOW_IDS = tuple(f"H{i:02d}" for i in range(1, 11))
 TRACE_REQUIRED_WORKFLOW_IDS = tuple(f"H{i:02d}" for i in range(4, 11))
 
 PACKAGE_SOURCE_ROOT = Path(__file__).resolve().parents[3]
-ALLOWLIST_DIRS = ("src", "tests", "docs", "scripts", "workflows")
+ALLOWLIST_DIRS = ("src", "tests", "docs", "scripts", "workflows",
+                  "kimi-plugin", "native")
 ALLOWLIST_FILES = (
     "pyproject.toml",
     "uv.lock",
@@ -85,6 +86,8 @@ ALLOWLIST_FILES = (
     "NOTICE",
     "AGENTS.md",
     "vendor.lock.json",
+    "kimi.plugin.json",
+    ".gitignore",
 )
 REQUIRED_PACKAGE_ENTRIES = ("src", "tests", "pyproject.toml", "README.md",
                             "LICENSE", "NOTICE")
@@ -599,6 +602,7 @@ def package_core(out_dir: Path, src_root: Path | None = None) -> PackageResult:
         destination = target / rel
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, destination)
+        shutil.copymode(path, destination)
         files.append(rel)
     return PackageResult(root=target, files=tuple(files),
                          quarantined=tuple(quarantined))

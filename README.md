@@ -14,20 +14,74 @@ excluded.
 
 ## Quick start
 
-The FixtureApp e2e tests require the exact Open Skydive checkout pinned in
-`vendor.lock.json`. From the repository root:
-
 ```bash
-mkdir -p ../.work/skydive-poc
-git clone git@github.com:Anil-matcha/open-skydive.git ../.work/skydive-poc/open-skydive
-git -C ../.work/skydive-poc/open-skydive checkout 2cf394e8f935f0ac3c2e3b9047c1d0f1460cc88b
 uv sync
 uv run pytest -q
 ```
 
-The real GUI tests require macOS Screen Recording and Accessibility
-permissions and a normal unlocked FixtureApp window. The live Hermass module
-skips explicitly when its isolated service on `127.0.0.1:8010` is absent.
+The e2e fixture tests require the Open Skydive vendor checkout pinned in
+`vendor.lock.json`; without it they report `ERR_VENDOR_MISSING`.
+
+## Voice input and Kimi Code plugin
+
+The local voice ingress supports macOS with a Bluetooth headset (or the
+system default microphone), an optional global hotkey emitted by EasyInput,
+and the `workbench-action-voice` Kimi Code plugin:
+
+```bash
+uv sync
+./scripts/build-voice-companion.sh
+open "build/Workbench Voice.app"
+uv run workbench-voice start
+```
+
+The companion records from the selected system input on `F8` (configurable),
+uses Apple Speech (`zh-CN`), automatically pastes the final transcript into
+the focused input (set `WORKBENCH_VOICE_AUTOPASTE=0` to copy only), and
+publishes one bounded, one-time draft over a user-private Unix socket. It
+never presses Return or auto-submits. Kimi Code calls
+the MCP tools `voice_bridge_status`, `listen_for_voice`,
+`prepare_voice_workflow`, `approve_voice_workflow` and `execute_voice_workflow` through the plugin
+command `/workbench-action-voice:listen`; the returned text is an untrusted
+user draft and keeps the normal R0–R4 authorization boundary. Matching is
+deterministic against `workflows/hermass/v1/manifest.json`; execution requires
+an explicit confirmation token plus a short-lived exact `WorkflowGrant`
+issued only after user approval for R2, and
+the executor's independent readback plus voice provenance hashes are written
+to `~/.local/state/workbench-voice/evidence.jsonl` (mode `0600`).
+
+Pending proposals are persisted under `~/.local/state/workbench-voice/pending/`
+(`0700`/`0600`) so a local operator can inspect and issue the same bound R2
+grant outside the MCP process:
+
+```bash
+uv run workbench-voice pending
+uv run workbench-voice approve --run-id <run_id> --confirm-token <token> --approved --ttl 300
+```
+
+The Hermass voice executor chains traces locally in
+`~/.local/state/workbench-voice/hermass-chain.json`: H04→H07 reuse the same
+compile trace, and H08/H10 reuse the same backtest trace.
+
+Voice drafts are normalized deterministically before confirmation: strategy
+sentences (H04–H10), date ranges (H07/H09) and template lists (H09) are
+extracted into `parsed_params` with `voice` / `manifest_default` sources and
+warnings, and bound into `input_hash`. Routing derives candidates from each
+manifest workflow's title, entry and optional aliases; redacted mismatch
+samples are stored separately and reviewed with
+`uv run workbench-voice mismatches`. MCP and CLI responses include readable
+`message` text and a fixed `confirmation` card.
+
+Security/distribution: the evidence ledger rotates at 5MB (mode `0600`),
+the macOS companion clears its own clipboard entry after a successful
+auto-paste by default (`WORKBENCH_VOICE_CLEAR_CLIPBOARD=0` disables), and
+`scripts/install-voice-companion.sh` installs the app plus a login
+LaunchAgent. `WORKBENCH_VOICE_SIGN_IDENTITY` switches the build to
+Developer ID signing for notarized distribution.
+
+- [方案与硬件边界](docs/语音输入与EasyInput方案.md)
+- [语音输入插件使用说明书](docs/语音输入插件-使用说明书.md)
+- [关系图](docs/语音输入插件-关系图.png)
 
 ## Signed workflow pack
 
@@ -93,9 +147,10 @@ artifact = connector.export_report(backtest.trace_id, out_dir=".")  # H10
 
 H03 (R1) types the same frozen sample into the Hermass input in a real
 browser but never sends it; the expected evidence is a matching input
-readback with `sent: false` and no new `trace_id` or model call. H03 was
-accepted through real Chrome witnesses, so no API call is shown for it here.
-Navigation H01/H02 and validation H05 follow the same connector surface.
+readback with `sent: false` and no new `trace_id` or model call. That
+browser acceptance is deferred to Task 5, so no API call is shown for H03
+here. Navigation H01/H02 and validation H05 follow the same connector
+surface.
 
 A `done` status or HTTP 200 without a DSL, metrics, trace binding or
 evidence payload is treated as an incomplete response, never as proof of
@@ -108,9 +163,10 @@ five times each (50 official records) against the isolated real Hermass
 service on `127.0.0.1:8010`, driven by `scripts/verify_hermass_workflows.py`
 and gated by `tests/e2e/test_hermass_workflows.py`. Measured outcome:
 45/50 = 90% overall success, zero R3/R4 executions, zero real orders,
-zero credential leaks, model/API cost ¥0 per success. All 30 R2 replays
-carried an exact workflow/version/run_id/input-hash grant binding. H03 was
-accepted through real Chrome browser witnesses. H09 (template one-click
+zero credential leaks, model/API cost ¥0 per success; latency P50/P95 and
+per-workflow rates are in `docs/evidence/hermass-m1-baseline.json` with 50
+durable evidence links. H03 was accepted through real Chrome browser
+witnesses (`docs/evidence/h03-witnesses/`). H09 (template one-click
 comparison) is honestly `unsupported` on the current Hermass service: the
 committed template run route is broken upstream (legacy template ids
 return HTTP 500), so all five H09 replays record
@@ -118,17 +174,3 @@ return HTTP 500), so all five H09 replays record
 fabricated comparison. The connector contract mirrors the real service
 (recorded fixtures under `tests/fixtures/hermass_real/`); the local fake
 in `tests/fakes/hermass_api.py` mirrors the same contract.
-
-The 50 evidence files, latency baseline and H03 witnesses remain in the
-original acceptance bundle and are intentionally excluded from this public
-core. A live Hermass acceptance run requires a fresh isolated environment
-and real browser witnesses; it is not simulated by the offline test suite.
-
-Release verification on the final source HEAD passed 257 tests in a
-space-containing path. A separate no-space run reached 248 passes with 9
-FixtureApp errors caused by transient macOS capture readiness and external
-mouse input reaching the fixture; an isolated FixtureApp rerun passed 9/9.
-This public-core checkout passed signature verification and reached 238
-passes plus 1 explicit live-service skip, with the same 9 capture-readiness
-errors. The FixtureApp checks fail closed in those conditions. Restore a
-normal unlocked window and avoid external mouse input while rerunning them.
