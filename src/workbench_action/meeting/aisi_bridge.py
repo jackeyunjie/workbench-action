@@ -82,7 +82,7 @@ class AisiReadOnlyBridge:
         self.db_path = p.resolve()
 
     def _connect(self) -> sqlite3.Connection:
-        uri = f"file:{self.db_path}?mode=ro"
+        uri = f"{self.db_path.as_uri()}?mode=ro"
         conn = sqlite3.connect(uri, uri=True, timeout=5.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA query_only = ON")
@@ -120,6 +120,35 @@ class AisiReadOnlyBridge:
             "SELECT id, code, title, theme, status, chair_seat_id, scheduled_at FROM meetings WHERE id=?",
             (meeting_id,),
         )
+
+    def read_decision_snapshot(self) -> dict[str, list[dict[str, Any]]]:
+        queries = {
+            "meetings": """SELECT m.*, t.title AS topic_title, t.category AS topic_category
+                FROM meetings m LEFT JOIN topics t ON t.id=m.topic_id
+                ORDER BY m.scheduled_at DESC, m.id DESC""",
+            "seats": "SELECT * FROM seats ORDER BY id",
+            "speeches": "SELECT * FROM speeches ORDER BY meeting_id, id",
+            "candidates": "SELECT * FROM candidates ORDER BY meeting_id, id",
+            "votes": "SELECT * FROM votes ORDER BY meeting_id, id",
+            "conclusions": "SELECT * FROM conclusions ORDER BY meeting_id, id",
+            "actions": """SELECT a.*, s.code AS owner_code, s.name AS owner_name,
+                s.seat_type AS owner_seat_type FROM action_items a
+                LEFT JOIN seats s ON s.id=a.owner_seat_id ORDER BY a.meeting_id, a.id""",
+            "minutes": "SELECT * FROM minutes ORDER BY meeting_id, id",
+            "reviews": """SELECT r.*, s.code AS reviewer_code, s.name AS reviewer_name,
+                s.seat_type AS reviewer_seat_type FROM reviews r
+                LEFT JOIN seats s ON s.id=r.reviewed_by ORDER BY r.meeting_id, r.id""",
+        }
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN")
+            return {
+                key: [dict(row) for row in conn.execute(sql).fetchall()]
+                for key, sql in queries.items()
+            }
+        finally:
+            conn.rollback()
+            conn.close()
 
 
 def bind_speaker_to_seat_code(

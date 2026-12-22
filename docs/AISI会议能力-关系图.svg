@@ -14,7 +14,7 @@
 <line x1="1410" y1="1210" x2="1410" y2="1285" stroke="#9A6700" stroke-width="4" marker-end="url(#arrow)"/>
 <text x="1485" y="372" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">只读席位</text>
 <text x="928" y="772" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#1D4ED8">候选</text>
-<text x="995" y="960" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">人工确认 review.json</text>
+<text x="995" y="960" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">人工确认后提交</text>
 <text x="928" y="1080" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">回读</text>
 <text x="1425" y="1242" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#9A6700">审计与回执</text>
 <rect x="70" y="165" width="550" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
@@ -51,16 +51,16 @@
 <text x="104" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">结论候选只作投票候选，不冒充投票结果</text>
 <rect x="990" y="670" width="840" height="265" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
 <rect x="990" y="670" width="12" height="265" rx="6" fill="#0F766E"/>
-<text x="1024" y="716" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">历史搜索、导出与人工审核单（review）</text>
+<text x="1024" y="716" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">搜索导出与审核入口（review / review-web）</text>
 <text x="1024" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">list --query 全文搜索；导出 MD / JSONL / 候选包</text>
-<text x="1024" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">review 生成 review.json（0600）供人工逐项审阅</text>
-<text x="1024" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">核对：说话人席位、发言类型、行动责任席与截止日</text>
-<text x="1024" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">due_hint（如「下周三」）仅作提示推算候选日期</text>
+<text x="1024" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">review：导出 review.json（0600）手工编辑后 CLI 提交</text>
+<text x="1024" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">review-web：本地网页下拉选席位、勾选确认（免改 JSON）</text>
+<text x="1024" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">网页双勾选闸 + token/Host 校验；失败保留表单并回滚</text>
 <text x="1024" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">默认 confirmed=false、human_reviewed=false</text>
 <rect x="70" y="1010" width="840" height="200" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
 <rect x="70" y="1010" width="12" height="200" rx="6" fill="#6D28D9"/>
-<text x="104" y="1056" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">AISI 确认式写入桥（commit-aisi --confirm）</text>
-<text x="104" y="1090" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">双闸门：human_reviewed=true 且命令显式 --confirm</text>
+<text x="104" y="1056" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">AISI 确认式写入桥（commit-aisi / review-web）</text>
+<text x="104" y="1090" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">双闸门：人工确认 + 显式 confirm（CLI --confirm / 网页双勾选）</text>
 <text x="104" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">只调 AISI 官方 domain 状态机与 add_* 函数</text>
 <text x="104" y="1150" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">BEGIN IMMEDIATE 单事务，异常整单回滚</text>
 <text x="104" y="1180" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">commit_hash 幂等：重放返回 already_committed</text>

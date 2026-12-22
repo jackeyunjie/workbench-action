@@ -67,15 +67,15 @@ BOXES = [
         "无效引用强制剔除；外部云模型标 cloud_llm_used",
         "结论候选只作投票候选，不冒充投票结果",
     ]),
-    (990, 670, 840, 265, "历史搜索、导出与人工审核单（review）", TEAL, TEAL_BG, [
+    (990, 670, 840, 265, "搜索导出与审核入口（review / review-web）", TEAL, TEAL_BG, [
         "list --query 全文搜索；导出 MD / JSONL / 候选包",
-        "review 生成 review.json（0600）供人工逐项审阅",
-        "核对：说话人席位、发言类型、行动责任席与截止日",
-        "due_hint（如「下周三」）仅作提示推算候选日期",
+        "review：导出 review.json（0600）手工编辑后 CLI 提交",
+        "review-web：本地网页下拉选席位、勾选确认（免改 JSON）",
+        "网页双勾选闸 + token/Host 校验；失败保留表单并回滚",
         "默认 confirmed=false、human_reviewed=false",
     ]),
-    (70, 1010, 840, 200, "AISI 确认式写入桥（commit-aisi --confirm）", PURPLE, PURPLE_BG, [
-        "双闸门：human_reviewed=true 且命令显式 --confirm",
+    (70, 1010, 840, 200, "AISI 确认式写入桥（commit-aisi / review-web）", PURPLE, PURPLE_BG, [
+        "双闸门：人工确认 + 显式 confirm（CLI --confirm / 网页双勾选）",
         "只调 AISI 官方 domain 状态机与 add_* 函数",
         "BEGIN IMMEDIATE 单事务，异常整单回滚",
         "commit_hash 幂等：重放返回 already_committed",
@@ -108,7 +108,7 @@ LINES = [
 LABELS = [
     (1485, 372, "只读席位", PURPLE),
     (928, 772, "候选", BLUE),
-    (995, 960, "人工确认 review.json", PURPLE),
+    (995, 960, "人工确认后提交", PURPLE),
     (928, 1080, "回读", TEAL),
     (1425, 1242, "审计与回执", GOLD),
 ]

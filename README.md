@@ -41,7 +41,7 @@ the focused input (set `WORKBENCH_VOICE_AUTOPASTE=0` to copy only), and
 publishes one bounded, one-time draft over a user-private Unix socket. It
 never presses Return or auto-submits. Kimi Code calls
 the MCP tools `voice_bridge_status`, `listen_for_voice`,
-`prepare_voice_workflow`, `approve_voice_workflow` and `execute_voice_workflow` through the plugin
+`prepare_voice_workflow`, `approve_voice_workflow` and `execute_voice_workflow` (single step), plus `prepare_voice_plan`, `approve_voice_plan` and `execute_voice_plan` (2-6 step pre-bound plans with fail-stop and R3/R4 exclusion) through the plugin
 command `/workbench-action-voice:listen`; the returned text is an untrusted
 user draft and keeps the normal R0–R4 authorization boundary. Matching is
 deterministic against `workflows/hermass/v1/manifest.json`; execution requires
@@ -251,3 +251,21 @@ return HTTP 500), so all five H09 replays record
 fabricated comparison. The connector contract mirrors the real service
 (recorded fixtures under `tests/fixtures/hermass_real/`); the local fake
 in `tests/fakes/hermass_api.py` mirrors the same contract.
+
+## AISI decision follow-up dashboard
+
+Generate a read-only projection of official AISI conclusions, action items,
+minutes and reviews. AISI remains the only source of truth; candidate summaries
+and candidate actions never become official decisions through this command.
+
+```bash
+uv run workbench-meeting decision-dashboard \
+  --aisi-db /path/to/aisi_board.db \
+  --as-of 2026-12-23 \
+  --out ./AISI幕僚长复盘.html \
+  --json-out ./decision-cases.json
+```
+
+The HTML is standalone and contains no scripts or remote resources. Both files
+are written as `0600`; newly created parent directories use `0700`. The command
+never starts a server, opens a browser or modifies the AISI source database.

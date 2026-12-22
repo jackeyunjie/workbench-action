@@ -652,6 +652,7 @@ class VoiceWorkflowService:
         text: str,
         draft_id: str | None = None,
         workflow_id: str | None = None,
+        param_overrides: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         if workflow_id is not None:
             if not isinstance(workflow_id, str) or not workflow_id.strip():
@@ -714,6 +715,33 @@ class VoiceWorkflowService:
         effective_input = dict(extraction["input"])
         parsed_params = list(extraction["parsed_params"])
         param_warnings = list(extraction["warnings"])
+        if param_overrides:
+            allowed_keys = set(workflow.workflow_input.keys())
+            unknown = sorted(str(k) for k in param_overrides if k not in allowed_keys)
+            if unknown:
+                return {"status": "error", "code": "ERR_PARAM_OVERRIDE_UNKNOWN", "fields": unknown}
+            override_set = {str(k) for k in param_overrides}
+            for k in override_set:
+                effective_input[k] = param_overrides[k]
+            replaced_params: list[dict[str, Any]] = []
+            seen_fields: set[str] = set()
+            for item in parsed_params:
+                fld = str(item.get("field"))
+                if fld in override_set:
+                    val = effective_input[fld]
+                    replaced_params.append({
+                        "field": fld, "label": item.get("label", fld),
+                        "value": val, "display": str(val), "source": "plan_inherited",
+                    })
+                    seen_fields.add(fld)
+                else:
+                    replaced_params.append(item)
+            for fld in sorted(override_set - seen_fields):
+                val = effective_input[fld]
+                replaced_params.append({
+                    "field": fld, "label": fld, "value": val, "display": str(val), "source": "plan_inherited",
+                })
+            parsed_params = replaced_params
         workflow = replace(workflow, workflow_input=effective_input)
         run_id = f"voice-{secrets.token_hex(8)}"
         input_hash = _canonical_hash({

@@ -346,6 +346,61 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if result.get("status") == "completed" else 1
 
 
+def _print_plan_summary(plan: dict, stream=None) -> None:
+    out = stream or sys.stdout
+    card = plan.get("confirmation") or {}
+    if card:
+        print(f"① {card.get('title')}", file=out)
+        for line in str(card.get("action") or "").splitlines():
+            print(f"  {line}", file=out)
+        print(f"③ {card.get('risk')}", file=out)
+        for item in card.get("what_to_confirm") or []:
+            print(f"④ - {item}", file=out)
+        print(f"⑤ {card.get('question')}", file=out)
+    for w in plan.get("param_warnings") or []:
+        print(f"参数提示：{w}", file=out)
+
+
+def cmd_plan_prepare(args: argparse.Namespace) -> int:
+    from .plan import VoicePlanService
+
+    text = sys.stdin.read() if args.stdin else (args.text or "")
+    wf_ids = [w.strip() for w in args.workflows.split(",") if w.strip()] if args.workflows else None
+    plans = VoicePlanService(VoiceWorkflowService())
+    result = attach_message(plans.prepare_plan(text, workflow_ids=wf_ids))
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        _print_plan_summary(result)
+        print(json.dumps({k: result.get(k) for k in ("status", "plan_id", "plan_hash", "confirm_token", "step_count", "message") if k in result}, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") == "needs_confirmation" else 1
+
+
+def cmd_plan_approve(args: argparse.Namespace) -> int:
+    from .plan import VoicePlanService
+
+    plans = VoicePlanService(VoiceWorkflowService())
+    if not args.approved:
+        print("确认多步方案所有步骤与参数后，加 --approved 并带 --plan-id/--confirm-token 再运行以确认整份计划。")
+        return 3
+    result = attach_message(plans.approve_plan(
+        plan_id=args.plan_id, confirm_token=args.confirm_token, approved=True, ttl_s=args.ttl,
+    ))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") == "plan_approved" else (3 if result.get("status") == "awaiting_confirmation" else 1)
+
+
+def cmd_plan_execute(args: argparse.Namespace) -> int:
+    from .plan import VoicePlanService
+
+    plans = VoicePlanService(VoiceWorkflowService())
+    result = attach_message(plans.execute_plan(
+        plan_id=args.plan_id, confirm_token=args.confirm_token, confirmed=args.confirmed,
+    ))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") == "completed" else (3 if result.get("status") in ("awaiting_grant", "awaiting_confirmation") else 1)
+
+
 def cmd_video_status(args: argparse.Namespace) -> int:
     from .local_runner import run_text_command
 
@@ -499,6 +554,26 @@ def build_parser() -> argparse.ArgumentParser:
 
     video_status = sub.add_parser("video-status", help="run V01 local video engine health check (R1, read-only)")
     video_status.set_defaults(func=cmd_video_status)
+
+    pp = sub.add_parser("plan-prepare", help="prepare a 2-6 step voice plan (read-only, R3/R4 excluded)")
+    pp.add_argument("text", nargs="?")
+    pp.add_argument("--stdin", action="store_true")
+    pp.add_argument("--workflows", default="", help="comma-separated explicit workflow ids matching clause count, e.g. V03,V04")
+    pp.add_argument("--json", action="store_true")
+    pp.set_defaults(func=cmd_plan_prepare)
+
+    pa = sub.add_parser("plan-approve", help="confirm an approved multi-step plan after human review")
+    pa.add_argument("--plan-id", required=True)
+    pa.add_argument("--confirm-token", default="")
+    pa.add_argument("--ttl", type=float, default=900.0)
+    pa.add_argument("--approved", action="store_true")
+    pa.set_defaults(func=cmd_plan_approve)
+
+    pe = sub.add_parser("plan-execute", help="execute an approved plan sequentially (fail-stop, once only)")
+    pe.add_argument("--plan-id", required=True)
+    pe.add_argument("--confirm-token", required=True)
+    pe.add_argument("--confirmed", action="store_true")
+    pe.set_defaults(func=cmd_plan_execute)
 
     daemon = sub.add_parser("daemon", help="local voice-bridge consumer with macOS native confirmation dialog")
     daemon.add_argument("daemon_action", choices=["start", "stop", "status", "foreground"])

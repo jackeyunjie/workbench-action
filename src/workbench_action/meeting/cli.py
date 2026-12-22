@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 from .aisi_bridge import (
@@ -18,6 +20,8 @@ from .aisi_bridge import (
 )
 from .aisi_commit import AisiCommitError, commit_review_to_aisi, write_review_sheet
 from .audio_utils import AudioProcessError
+from .decision_dashboard import write_dashboard_outputs
+from .decision_projection import project_from_aisi
 from .moss import DEFAULT_MOSS_BIN, MeetingTranscribeError, MossDiarizer
 from .recorder import RecordError, list_input_devices, record_audio_clip
 from .store import MeetingStore
@@ -262,6 +266,74 @@ def cmd_aisi_seats(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_decision_dashboard(args: argparse.Namespace) -> int:
+    html_path = Path(args.out).expanduser()
+    json_path = Path(args.json_out).expanduser()
+    try:
+        source_db = AisiReadOnlyBridge(args.aisi_db).db_path
+        projection = project_from_aisi(source_db, args.as_of)
+        write_dashboard_outputs(projection, html_path, json_path, protected_paths=[source_db])
+        _print_json({
+            "status": "completed", "read_only": True, "html_path": str(html_path),
+            "json_path": str(json_path), "case_count": len(projection["cases"]),
+        })
+        return 0
+    except (AisiBridgeError, ValueError, OSError, sqlite3.Error) as exc:
+        _print_json({
+            "status": "error", "code": getattr(exc, "code", "ERR_DECISION_DASHBOARD"),
+            "message": str(exc),
+        })
+        return 1
+
+
+def cmd_review_web(args: argparse.Namespace) -> int:
+    from .review_web import ReviewWebApp, ReviewWebServer
+
+    store = _store(args)
+    try:
+        if store.get_meeting_bundle(args.meeting) is None:
+            _print_json({"status": "error", "code": "meeting_not_found", "meeting_id": args.meeting})
+            return 1
+        store_root = store.root_dir
+    finally:
+        store.close()
+
+    aisi_db = args.aisi_db or str(default_aisi_db_path())
+    try:
+        app = ReviewWebApp(
+            store_root=store_root, meeting_id=args.meeting,
+            aisi_db_path=aisi_db, aisi_repo_path=args.aisi_repo or None,
+        )
+        srv = ReviewWebServer(app, port=int(args.port), max_lifetime_s=float(args.timeout_s))
+    except KeyError as exc:
+        _print_json({"status": "error", "code": "meeting_not_found", "message": str(exc)})
+        return 1
+    srv.start()
+    _print_json({
+        "status": "serving",
+        "url": srv.url,
+        "meeting_id": args.meeting,
+        "target_aisi_db": str(aisi_db),
+        "pid": os.getpid(),
+        "max_lifetime_s": float(args.timeout_s),
+    })
+    sys.stdout.flush()
+    if not args.no_open:
+        import webbrowser
+
+        webbrowser.open(srv.url)
+    try:
+        assert srv.thread is not None
+        srv.thread.join()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.stop()
+    _print_json({"status": "stopped", "meeting_id": args.meeting})
+    sys.stdout.flush()
+    return 0
+
+
 def cmd_review(args: argparse.Namespace) -> int:
     store = _store(args)
     bridge = None
@@ -456,6 +528,15 @@ def build_parser() -> argparse.ArgumentParser:
     rv.add_argument("--aisi-db", default="")
     rv.set_defaults(func=cmd_review)
 
+    rw = sub.add_parser("review-web", help="open local browser review page for AISI commit (loopback + token protected)")
+    rw.add_argument("--meeting", required=True)
+    rw.add_argument("--aisi-db", default="")
+    rw.add_argument("--aisi-repo", default="")
+    rw.add_argument("--port", type=int, default=0, help="loopback port, 0 = auto free port")
+    rw.add_argument("--no-open", action="store_true", help="do not auto-open default browser")
+    rw.add_argument("--timeout-s", type=float, default=1800.0, help="auto-shutdown lifetime in seconds (0 = no timer)")
+    rw.set_defaults(func=cmd_review_web)
+
     ca = sub.add_parser("commit-aisi", help="commit a human-confirmed review sheet into AISI via official domain functions")
     ca.add_argument("--meeting", required=True)
     ca.add_argument("--review-file", required=True)
@@ -463,6 +544,13 @@ def build_parser() -> argparse.ArgumentParser:
     ca.add_argument("--aisi-repo", default="")
     ca.add_argument("--confirm", action="store_true", help="explicit confirmation required to write into AISI")
     ca.set_defaults(func=cmd_commit_aisi)
+
+    dd = sub.add_parser("decision-dashboard", help="project official AISI decisions/actions read-only into JSON and standalone HTML")
+    dd.add_argument("--aisi-db", default="", help="AISI sqlite path; opened strictly read-only")
+    dd.add_argument("--as-of", default=date.today().isoformat(), help="real calendar date used for due/overdue calculations")
+    dd.add_argument("--out", required=True, help="output standalone HTML path")
+    dd.add_argument("--json-out", required=True, help="output decision-cases JSON path")
+    dd.set_defaults(func=cmd_decision_dashboard)
 
     rec = sub.add_parser("record", help="record audio from mic/loopback device via ffmpeg, optionally transcribe immediately")
     rec.add_argument("--seconds", type=float, default=30.0, help="recording length in seconds (1-7200)")

@@ -38,6 +38,17 @@ ERROR_MESSAGES: dict[str, str] = {
     "ERR_VIDEO_TIMEOUT": "本地视频/配音生成超时；已提交任务保留 job_id 供事后核查，未重复提交。",
     "ERR_VIDEO_INVALID_INPUT": "视频工作流参数不合法或超出允许范围；未执行。",
     "ERR_VIDEO_TOOL_MISSING": "本机缺少 ffmpeg/ffprobe 或调用失败；无法完成合成与独立回读。",
+    "ERR_PLAN_NOT_FOUND": "未找到该多步计划（可能已过期或被清理）；未执行任何动作。",
+    "ERR_PLAN_CONSUMED": "该多步计划已启动、已完成或已中止，不能重复执行；未重复产生副作用。",
+    "ERR_PLAN_GRANT_REQUIRED": "多步计划尚未完成确认授权；请先在用户明确确认后调用 approve_voice_plan。",
+    "ERR_PLAN_CONFIRMATION_TOKEN": "多步计划确认令牌不匹配；未执行任何步骤。",
+    "ERR_PLAN_EXPIRED": "多步计划已过期；未执行任何步骤，请重新生成并确认。",
+    "ERR_PLAN_TOO_MANY_STEPS": "一次多步计划最多 6 步；请拆成两段分别确认执行。",
+    "ERR_PLAN_INTEGRITY": "多步计划完整性校验未通过；已拒绝执行任何步骤。",
+    "ERR_PLAN_WORKFLOW_IDS_MISMATCH": "显式 workflow_ids 数量必须与识别出的步骤数一致。",
+    "ERR_PLAN_STEP_UNAVAILABLE": "多步计划中某一步的待执行方案已失效或被消费；未继续执行，请重新准备整个计划。",
+    "ERR_VOICE_PLAN_UNAVAILABLE": "多步计划服务暂不可用；未执行。",
+    "ERR_PARAM_OVERRIDE_UNKNOWN": "计划内参数覆盖包含未声明字段；未生成方案。",
 }
 
 _RISK_TEXT = {

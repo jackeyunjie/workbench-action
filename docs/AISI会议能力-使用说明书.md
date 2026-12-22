@@ -29,7 +29,8 @@
   - **只走 AISI 官方领域层**：动态加载 `aisi-board` 仓库的 `app.domain` 与 `app.repos`（用 `AISI_BOARD_REPO` 环境变量或 `--aisi-repo` 指定代码仓库位置；它**不依赖** `--aisi-db` 所在目录，数据库放临时目录也能正常加载官方领域代码），调用 `create_meeting / start_meeting / advance_round / close_meeting / add_speech / add_action / add_candidate` 与出勤登记（`repos.set_attendance`，与 AISI 网页表单同一层）；**绝不直接写 `minutes` 或 `conclusions` 表**。
   - **结论与纪要的边界**：确认的「结论候选」只进入 AISI 投票候选池（`domain.add_candidate`），正式结论仍需在 AISI 投票/裁定产生；正式纪要由 AISI 官方 `domain.generate_minutes` 从台账生成。
   - **事务、幂等与独立回读**：整单包在一个 `BEGIN IMMEDIATE ... commit()` 里，任一步被 AISI 领域规则拒绝（如筹备中禁发言、轮次超上限）整单 `rollback()` 零残留；同一会议对同一目标库提交相同内容按 `commit_hash` 幂等返回 `already_committed`（不重复写），内容变了而未开 `allow_supplement` 报 `ERR_COMMIT_CONFLICT`；提交后另开全新 `mode=ro` 只读连接用 `repos.get_*` 独立回读。加载 AISI `app` 模块后会在 `finally` 中恢复 `sys.modules` 快照，不污染宿主进程。
-- **已实测生产零污染**：M0 全流程与本轮 M1 全部验收中，所有真实写入都只在生产库的临时副本上执行，生产 `aisi_board.db` 的 SHA-256 与 `data/` 目录文件列表前后完全不变，`aisi-board` 仓库 `git status` 干净。
+- **免改 JSON 的网页入口**：运行 `review-web` 打开本地浏览器审核确认台，可直接下拉选席位、勾选发言/行动/候选并点击提交（底层复用同一个 `commit_review_to_aisi`，双确认闸门不变）。
+- **已实测生产零污染**：M0 全流程与 M1/M2 全部验收中，所有真实写入都只在生产库的临时副本上执行，生产 `aisi_board.db` 的 SHA-256 与 `data/` 目录文件列表前后完全不变，`aisi-board` 仓库 `git status` 干净。
 
 ## 3. 本机模型与运行环境（已实装就绪）
 
@@ -213,6 +214,38 @@ uv run workbench-meeting commit-aisi --meeting mtg-xxxxxxxxxxxx \
 
 所有候选条目必须保留有效的 `segment_indices`（指向本场转写分段编号），伪造分段号会报 `ERR_REVIEW_CITATION_INVALID`。常见错误码：`ERR_COMMIT_CONFIRM_REQUIRED`（漏加 `--confirm`）、`ERR_REVIEW_NOT_CONFIRMED`（`human_reviewed` 非 true）、`ERR_REVIEW_SPEAKER_UNMAPPED`（已确认发言没绑有效席位）、`ERR_REVIEW_DUE_DATE_INVALID`（截止日不是合法日期）、`ERR_COMMIT_CONFLICT`（同库不同内容且未开 `allow_supplement`）、`ERR_AISI_DOMAIN_REJECTED`（AISI 领域规则拒绝，**整单已回滚**）、`ERR_COMMIT_READBACK_FAILED`（已提交但独立回读不一致，请人工检查）。
 
+### 5.9 浏览器审核确认台 `review-web`（推荐：不用手改 JSON，2026-12-23 新增）
+
+不想手工编辑 `review.json` 时，直接用本地网页审核确认台：
+
+```bash
+# 1. 日常演练：指向 AISI 数据库的临时副本（强烈建议先这样试）
+cp /path/to/aisi-board/data/aisi_board.db /tmp/aisi_copy.db
+uv run workbench-meeting review-web --meeting mtg-xxxxxxxxxxxx --aisi-db /tmp/aisi_copy.db
+
+# 2. 确认无误、要写入正式生产库时（页面顶部会有醒目的「默认生产库路径」橙色提醒）：
+uv run workbench-meeting review-web --meeting mtg-xxxxxxxxxxxx
+# 不带 --aisi-db 即使用默认 AISI 库；命令默认自动用系统默认浏览器打开页面（不修改任何浏览器设置）
+```
+
+常用参数：
+- `--port`：本机回环端口，默认 `0`（随机挑空闲端口，避免端口冲突）；`--no-open`：只打印 URL 不自动开浏览器；`--timeout-s`：服务最长存活秒数（默认 `1800` 秒，到期自动关闭并退出命令，避免遗忘的后台服务常驻）。
+
+页面上做什么：
+1. 顶部红/橙框显示**当前目标 AISI 数据库完整路径**；若是默认生产库路径会有显著橙色提示。
+2. 用**下拉框**直接按「编号 · 姓名（角色）」选说话人席位、发言责任席、提议席，不用背 `seat_id` 数字。
+3. 逐段勾选要写入的发言（可改发言类型、轮次、直接在文本框里修改识别错字）；勾选行动项（日期选择器填 `YYYY-MM-DD`、责任席、优先级）与结论投票候选。所有条目显示原文引用分段号（如 `#3`），服务端强制使用原始分段的引用编号，浏览器伪造不了引用。
+4. **必须同时勾选两道确认闸**：① `human_reviewed`（我已逐项核对）② `confirm_target_db`（我已确认目标数据库路径，**每次提交都要重新勾**，防止顺手连点误写）；再点「确认并写入 AISI（等同 --confirm）」。
+   - 缺任何一个勾选都拒绝写入，返回可读错误码（如 `ERR_TARGET_DB_NOT_CONFIRMED` / `ERR_REVIEW_NOT_CONFIRMED`），目标库字节不变。
+   - 如果 AISI 领域校验或中途事务失败：**整单回滚**，页面顶部红框显示错误码与原因，并且**下方表单保留你刚才改过的内容不丢失**。
+5. 也可以先点「保存草稿到本地（不写 AISI）」，草稿存为私有目录下的 `review-<meeting_id>-draft.json`（`0600`），页面提供下载链接。
+6. 提交成功后页面直接显示：AISI 会议数字 ID、写入的发言/行动项/投票候选数量、独立只读回读 `verified=True`，以及 **AISI 官方 `generate_minutes` 生成的正式纪要全文预览**。
+7. 用完后点页面底部（或结果卡片里的）「关闭本地审核服务」→ 确认弹窗点确定 → 后端停服且**终端命令自动结束退出**；也可在终端按 `Ctrl+C`。
+
+安全与边界：
+- 服务**只绑定 `127.0.0.1`**，启动时生成随机 `session_token`（所有 GET/POST 都校验）；严格校验 `Host` 头防 DNS 重绑定；限制请求体最大 2MB；所有响应带 `Cache-Control: no-store`、`X-Content-Type-Options: nosniff`；HTML 纯内联无外部 CDN。
+- 刷新 GET 页面会重新加载初始审核单（`confirmed` 默认全不勾、`human_reviewed` 默认 false）；只有提交失败的错误页会带回当次表单输入，方便改完再交。
+
 ## 6. 私董会四步使用流程（推荐照着走一遍）
 
 ```bash
@@ -233,7 +266,8 @@ uv run workbench-meeting export --meeting mtg-xxxxxxxxxxxx --out ./会议导出
 
 在 AISI 正式系统里录入时有两种方式任选：
 - **手工方式**：到 AISI 会议页面按正常流程录入发言与行动项、投票出结论，由 AISI 生成正式纪要。
-- **半自动确认方式（已实装）**：按 5.8 节 `review` → 手工编辑确认 `review.json` → `commit-aisi --confirm`（建议先对 `--aisi-db` 临时副本跑一遍）。它会走 AISI 官方状态机把确认的发言、行动项与投票候选入账并生成 AISI 官方纪要；**投票出正式结论这一步仍然留给你在 AISI 里完成**。
+- **网页点选确认方式（最省事，推荐）**：按 5.9 节 `review-web` 在浏览器里下拉选席位、勾选确认后直接提交（底层同 5.8 写入桥，免改 JSON）。
+- **命令行 JSON 方式**：按 5.8 节 `review` → 手工编辑确认 `review.json` → `commit-aisi --confirm`（建议先对 `--aisi-db` 临时副本跑一遍）。它会走 AISI 官方状态机把确认的发言、行动项与投票候选入账并生成 AISI 官方纪要；**投票出正式结论这一步仍然留给你在 AISI 里完成**。
 
 ## 7. 隐私与安全说明
 
@@ -267,7 +301,7 @@ uv run workbench-meeting export --meeting mtg-xxxxxxxxxxxx --out ./会议导出
 | 导出候选包完整性 | `manifest.json` 中 `audio_integrity_verified=true`，列出文件的逐个 SHA-256 全部复核一致；发言分类经过两轮规则修正（避免「先看数据」被误判为数据对账、「不急着拍板」被误判为总结）并实测通过 |
 | AISI 生产库与代码零改动 | 全流程前后 `aisi_board.db` SHA-256 完全相等，`data/` 目录文件列表完全相等（无新增 `-wal`/`-shm`），`aisi-board` 仓库 `git status --short` 为空 |
 | LLM 摘要接口测试（Mock + 真实本地模型双重验证） | MockTransport 单测覆盖 JSON 解析、混合引用 `[3, 77]` 剔除 `77`、`rejected_citations` 计数、`cloud_llm_used` 与 `<think>` 剥离；**2026-12-22 真实 loopback Ollama `qwen3:8b` 实测出稿**：对会议 `mtg-b2184ee66554` 执行 `summarize --llm-url http://127.0.0.1:11434/v1 --llm-model qwen3:8b --llm-timeout 600`，返回码 0、总耗时 **25.104s**（含 CLI 启动），`cloud_llm_used=false`、`rejected_citations=0`；摘要原文：「会议围绕线上课程渠道扩张展开，主席提出先数据分析再决策，风控官警示渠道成本翻倍风险，最终共识采用小步测试策略，风控官负责跟进数据测算并设定下周三前完成」，提取 topic / risk / conclusion / action 共 4 条候选，引用分段 `[1][2][3][4]` 全部真实有效，行动项 `due_hint="下周三前"`。验收完已执行 `ollama stop qwen3:8b` 并关闭本次临时拉起的 `ollama serve`（11434 端口已确认关闭，未占用常驻内存）。云端 LLM 仍未实际外发任何会议文本 |
-| 单元与回归测试 | 全量 `uv run pytest -q`：**375 passed, 1 skipped in 67.44s (0:01:07)**；`package_core` 隔离清单未新增任何文件（仍为原有 5 份旧文档） |
+| 单元与回归测试 | 2026-12-23 全量 `uv run pytest -q`：**401 passed, 1 skipped in 78.18s (0:01:18)**（含并行工作新增的 13 条决策投影测试与本轮多步计划/审核网页新增测试）；`package_core` 隔离清单未新增任何文件（仍为原有 5 份旧文档） |
 
 ### 8.3 AISI 确认式写入桥与现场录音 `record` 实测（M1）
 
@@ -302,3 +336,19 @@ uv run workbench-meeting export --meeting mtg-xxxxxxxxxxxx --out ./会议导出
 | 与 AISI 私董会平台打通：资产归档、权限隔离、证据边界与人工确认 | **已完成「只读候选包 + 人工审核单确认式写入桥」闭环** | 默认只读与 `confirmed=false` 候选导出不变；新增 `review` + `commit-aisi --confirm` 走 AISI 官方 `domain` 状态机与函数写入发言/行动项/投票候选并生成官方纪要（不直写 `minutes`/`conclusions`），具备双确认闸门、原子回滚、`commit_hash` 幂等、独立只读回读。已在生产库隔离副本验收，生产库零写入。软著 V1.0 代码快照未改动（新能力位于 `workbench-action` 外层模块，通过调用 AISI 公开领域函数集成）。 |
 | 隐私：本地模型优先，云端逐项可见；原始录音与摘要默认本机保存不外发 | **已完成并实测** | 默认纯本地；云端 LLM 显式标记与告警；目录 `0700` 文件 `0600`；音频完整性 SHA-256 核对。 |
 | 调研 Voxt 的 MOSS-Transcribe-Diarize、流式与 Retry、摘要交互，评估自建/集成路线 | **已完成** | 结论：集成 Voxt 自带原生推理二进制（只读调用、独立端口与进程管理）+ 官方钉死 `OpenMOSS-Team` 权重，不自研模型、不走 Voxt GUI 抓稿；详细踩坑（第三方 8bit 权重不适用）已写入本文第 3 节。 |
+
+### 8.4 `review-web` 真实浏览器端到端验收（2026-12-23）
+
+使用真实 CLI 启动服务：`workbench-meeting review-web --meeting mtg-b2184ee66554 --aisi-db /tmp/aisi-review-web-e2e-20261223/aisi_copy.db --no-open --timeout-s 600`（目标为生产库临时副本），在 Kimi 内置浏览器里实际打开与操作：
+
+| 验证项 | 真实浏览器结果 |
+|---|---|
+| 页面与下拉框加载 | 标题 `AISI 会议审核确认台`；说话人映射下拉框自动带出已绑席位（`H-CHAIR`、`AI-RISK`）；行动项截止日已由 LLM `due_hint="下周三前"` 预填为 `2026-12-30`；默认写入项全部未勾选 |
+| 不勾选任何确认框直接点「确认并写入 AISI」 | 页面红框返回 `错误码：ERR_TARGET_DB_NOT_CONFIRMED`，副本库与生产库 SHA-256 均未变化（均保持基线 `4f865a9d…`） |
+| 浏览器实际勾选两道闸 + 4 段发言 + 行动项 + 候选，修改新会议标题 | 标题改为「渠道扩张私董会·浏览器审核实测」，点提交后页面显示「写入完成：首次写入完成」，AISI 会议数字 ID `10`（隔离副本内），写入 **4 发言 / 1 行动 / 1 投票候选**，`verified: True` |
+| 官方纪要 | 页面直接展示 `# 会议纪要 · BD-20261222-01 渠道扩张私董会·浏览器审核实测`（含出席 2 席、分轮发言、行动项责任席刹车与期限 2026-12-30、页脚「于 2026-12-23 06:07 自动生成」）；`conclusions` 表仍为 0 行 |
+| 浏览器点击「关闭本地审核服务」+ 确认弹窗 | 页面跳转「已关闭」，后端打印 `{"status": "stopped", ...}`，uv 包装进程与 Python 服务子进程均自行退出（后台任务退出码 0） |
+| 生产库与仓库零改动复核 | 生产 `aisi_board.db` SHA-256 仍为 `4f865a9d1ac11d16…`（未变），`aisi-board` 仓库 `git status --short` 为空 |
+
+截图证据与原始纪要见交付目录 `outputs/2026-12-23-Skydive升华-M2/`。
+

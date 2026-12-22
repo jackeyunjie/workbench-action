@@ -1,11 +1,11 @@
 {
   "name": "workbench-action-voice",
-  "version": "0.1.0",
-  "description": "Local voice draft ingress for Workbench Action in Kimi Code",
+  "version": "0.2.0",
+  "description": "Local voice draft ingress and multi-step workflow orchestration for Workbench Action in Kimi Code",
   "license": "MIT",
   "interface": {
     "displayName": "Workbench Voice",
-    "shortDescription": "等待本地语音伴侣送入一轮草稿，再由 Workbench Action 按授权链处理",
+    "shortDescription": "语音草稿与多步计划入口，保留 R0–R4 确认与独立回读",
     "longDescription": "只接收入口草稿并保留 R0–R4 风险边界；不直接访问麦克风，不自动提交副作用。",
     "developerName": "Workbench Action",
     "defaultLocale": "zh-CN"

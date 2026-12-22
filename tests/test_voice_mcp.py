@@ -96,6 +96,9 @@ def test_mcp_stdio_exposes_only_voice_draft_tools():
                     "prepare_voice_workflow",
                     "approve_voice_workflow",
                     "execute_voice_workflow",
+                    "prepare_voice_plan",
+                    "approve_voice_plan",
+                    "execute_voice_plan",
                 }
                 publisher = VoiceClient(socket_file)
                 import threading
@@ -243,3 +246,75 @@ def test_mcp_stdio_full_r2_flow_through_fake_hermass(tmp_path):
     raw = ledger.read_text(encoding="utf-8")
     assert "MA10上穿MA30" not in raw
     assert "做一次轻量回测" not in raw
+
+
+def test_mcp_stdio_plan_two_backtests_end_to_end(tmp_path):
+    from fakes.hermass_api import FakeHermassApi
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    import os
+
+    socket_file = _short_socket_file()
+    BrokerThread = _load_broker_helper().BrokerThread
+    ledger = tmp_path / "evidence.jsonl"
+
+    async def scenario(api):
+        env = {
+            **os.environ,
+            "WORKBENCH_VOICE_SOCKET": str(socket_file),
+            "WORKBENCH_ACTION_HERMASS_BASE_URL": api.base_url,
+            "WORKBENCH_ACTION_HERMASS_INVITE": api.INVITE_TOKEN,
+            "WORKBENCH_VOICE_EVIDENCE": str(ledger),
+            "WORKBENCH_VOICE_PENDING_DIR": str(tmp_path / "pending"),
+            "WORKBENCH_VOICE_MISMATCHES": str(tmp_path / "mismatches.jsonl"),
+            "WORKBENCH_VOICE_CHAIN_PATH": str(tmp_path / "chain.json"),
+        }
+        params = StdioServerParameters(
+            command=str(REPO_ROOT / "kimi-plugin" / "bin" / "voice-mcp.sh"),
+            args=[],
+            env=env,
+        )
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                text = (
+                    "做一次轻量回测，策略是MA10上穿MA30买入，止损5%，仓位10%，从2024年2月1日到2024年3月15日"
+                    "；然后再做一次轻量回测，策略是MA5上穿MA20买入，止损3%，仓位20%，从2024年4月1日到2024年4月20日"
+                )
+                prep = json.loads((await session.call_tool(
+                    "prepare_voice_plan",
+                    {"text": text, "workflow_ids": ["H07", "H07"]},
+                )).content[0].text)
+                assert prep["status"] == "needs_confirmation", prep
+                assert prep["step_count"] == 2
+                assert prep["steps"][0]["proposed_action"]["input"]["start_date"] == "2024-02-01"
+                assert prep["steps"][1]["proposed_action"]["input"]["start_date"] == "2024-04-01"
+
+                unapproved = json.loads((await session.call_tool(
+                    "execute_voice_plan",
+                    {"plan_id": prep["plan_id"], "confirm_token": prep["confirm_token"], "confirmed": True},
+                )).content[0].text)
+                assert unapproved["status"] == "awaiting_grant"
+                assert api.backtest_bodies == []
+
+                ap = json.loads((await session.call_tool(
+                    "approve_voice_plan",
+                    {"plan_id": prep["plan_id"], "confirm_token": prep["confirm_token"], "approved": True},
+                )).content[0].text)
+                assert ap["status"] == "plan_approved", ap
+
+                done = json.loads((await session.call_tool(
+                    "execute_voice_plan",
+                    {"plan_id": prep["plan_id"], "confirm_token": prep["confirm_token"], "confirmed": True},
+                )).content[0].text)
+                assert done["status"] == "completed", done
+                assert done["readback"]["verified"] is True
+                assert len(api.backtest_bodies) == 2
+                assert api.backtest_bodies[0]["start_date"] == "2024-02-01"
+                assert api.backtest_bodies[1]["start_date"] == "2024-04-01"
+
+    with FakeHermassApi() as api, BrokerThread(socket_file):
+        asyncio.run(scenario(api))
+    raw = ledger.read_text("utf-8")
+    assert "voice_plan_finished" in raw
+    assert "MA10上穿MA30" not in raw and "MA5上穿MA20" not in raw

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1500" viewBox="0 0 1900 1500">
+<rect width="1900" height="1500" fill="#F4F7FB"/>
+<text x="70" y="78" font-family="Hiragino Sans GB, sans-serif" font-size="42" font-weight="700" fill="#14213D">Workbench Action · 向 Skydive 升华关系图（M2 多步编排与审核）</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="23" fill="#4B5B74">参数先冻结 → 一张总卡确认 → 逐步精确授权与独立回读；会议审核网页直达 AISI 官方状态机与纪要</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="345" y1="340" x2="600" y2="410" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="340" x2="950" y2="410" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="340" x2="1300" y2="410" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="610" y1="595" x2="340" y2="670" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="595" x2="950" y2="670" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1290" y1="595" x2="1560" y2="670" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="610" y1="802" x2="680" y2="802" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1220" y1="802" x2="1290" y2="802" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="1110" x2="990" y2="1110" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="490" y1="1210" x2="490" y2="1285" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="1210" x2="1410" y2="1285" stroke="#9A6700" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="622" y="778" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#1D4ED8">确认</text>
+<text x="1232" y="778" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">执行</text>
+<text x="928" y="1084" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">提交</text>
+<rect x="70" y="165" width="550" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="175" rx="6" fill="#1D4ED8"/>
+<text x="104" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">输入 · 语音草稿 / 文本指令</text>
+<text x="104" y="245" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">F8 / 蓝牙耳机 / EasyInput 热键送入草稿</text>
+<text x="104" y="275" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">可含顺序词：然后 / 接着 / 最后 / ；</text>
+<text x="104" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">账本只记文本 SHA-256，不落原文</text>
+<rect x="675" y="165" width="550" height="175" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="675" y="165" width="12" height="175" rx="6" fill="#0F766E"/>
+<text x="709" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">引号与括号感知的顺序分句</text>
+<text x="709" y="245" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">split_plan_clauses：不拆引号/括号内部</text>
+<text x="709" y="275" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">限 2–6 步；少于 2 步提示走单步接口</text>
+<text x="709" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步匹配 manifest 或显式 workflow_ids</text>
+<rect x="1280" y="165" width="550" height="175" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="1280" y="165" width="12" height="175" rx="6" fill="#6D28D9"/>
+<text x="1314" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">指代与参数预解析</text>
+<text x="1314" y="245" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">「用这段文案」显式继承前序步骤 text</text>
+<text x="1314" y="275" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">来源标 plan_inherited 并写进确认卡</text>
+<text x="1314" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">确认前算好最终 input_hash（不偷换）</text>
+<rect x="240" y="410" width="1420" height="185" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="240" y="410" width="12" height="185" rx="6" fill="#BE123C"/>
+<text x="274" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">VoicePlanService · 多步计划引擎（0700 目录 / 0600 文件）</text>
+<text x="274" y="490" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">冻结每步 workflow_key / connector_version / run_id / input_hash，plan_hash 覆盖整链</text>
+<text x="274" y="520" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">R3/R4 整单拒绝（绝不混入发布/支付/删除）；歧义不建计划并清理已建的临时待确认项</text>
+<text x="274" y="550" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">状态机 pending → approved → executing → completed / aborted（单次消费 + 排他锁文件）</text>
+<rect x="70" y="670" width="540" height="265" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="670" width="12" height="265" rx="6" fill="#1D4ED8"/>
+<text x="104" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">确认入口 · Kimi 或终端</text>
+<text x="104" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Kimi：一张多步 confirmation 卡片</text>
+<text x="104" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">MCP：approve_voice_plan →</text>
+<text x="104" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">  execute_voice_plan（共 3 个新工具）</text>
+<text x="104" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">CLI：plan-prepare / plan-approve</text>
+<text x="104" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">  / plan-execute（共 3 个子命令）</text>
+<text x="104" y="900" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">未确认执行返回 awaiting_grant</text>
+<rect x="680" y="670" width="540" height="265" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="680" y="670" width="12" height="265" rx="6" fill="#0F766E"/>
+<text x="714" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">复用原单步硬化内核</text>
+<text x="714" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步临执行前签发该步 R2 Grant</text>
+<text x="714" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">默认授权窗口 900s（前步长渲染不拖累）</text>
+<text x="714" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">调用原 service.execute 与 PolicyEngine</text>
+<text x="714" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">单次 confirm_token + 证据账本</text>
+<text x="714" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步独立 readback.verified 强校验</text>
+<rect x="1290" y="670" width="540" height="265" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="1290" y="670" width="12" height="265" rx="6" fill="#BE123C"/>
+<text x="1324" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">失败即停与如实回执</text>
+<text x="1324" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">任一步失败或回读未通过立即停止</text>
+<text x="1324" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">剩余步骤自动取消待确认项（不执行）</text>
+<text x="1324" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">分别列出 completed / failed / skipped</text>
+<text x="1324" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">重放同一计划返回 ERR_PLAN_CONSUMED</text>
+<text x="1324" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">账本记 voice_plan_finished / aborted</text>
+<rect x="70" y="1010" width="840" height="200" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="1010" width="12" height="200" rx="6" fill="#0F766E"/>
+<text x="104" y="1054" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">AISI 审核确认网页 review-web（免改 JSON）</text>
+<text x="104" y="1090" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">只绑 127.0.0.1 + 随机 token + Host 校验 + 请求体上限</text>
+<text x="104" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">下拉框选真实席位；发言/行动/候选逐项勾选与改字</text>
+<text x="104" y="1150" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">双勾选闸：human_reviewed + confirm_target_db</text>
+<text x="104" y="1180" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">出错保留表单输入并整单回滚；草稿可存 0600 JSON</text>
+<rect x="990" y="1010" width="840" height="200" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="990" y="1010" width="12" height="200" rx="6" fill="#6D28D9"/>
+<text x="1024" y="1054" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">AISI 官方领域层与正式纪要</text>
+<text x="1024" y="1090" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">复用 commit_review_to_aisi（app.domain / repos）</text>
+<text x="1024" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">结论只进投票池（conclusions 不伪造）</text>
+<text x="1024" y="1150" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">正式纪要由 domain.generate_minutes 生成并预览</text>
+<text x="1024" y="1180" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">点「关闭本地审核服务」→ 后端停服且 CLI 自退</text>
+<rect x="70" y="1285" width="1720" height="170" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1285" width="12" height="170" rx="6" fill="#9A6700"/>
+<text x="104" y="1329" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">2026-12-23 真实端到端实测与边界</text>
+<text x="104" y="1365" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">V03 配音 → V04 口播成片真实连续执行：33.962s，两步 ffprobe 回读 verified，字幕文案继承一致，重放被拒</text>
+<text x="104" y="1395" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">review-web 真实浏览器提交到隔离副本：AISI 会议 id=10 写入 4 发言/1 行动/1 候选并生成官方纪要；生产库零改动</text>
+<text x="104" y="1425" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">全量测试 401 passed, 1 skipped；缓做通用自由点屏与实时音视频模型直连（重启信号见路线图 3.6）</text>
+</svg>
