@@ -17,7 +17,7 @@
       "command": "./kimi-plugin/bin/voice-mcp.sh",
       "args": [],
       "cwd": "./",
-      "toolTimeoutMs": 130000
+      "toolTimeoutMs": 900000
     }
   },
   "sessionStart": {

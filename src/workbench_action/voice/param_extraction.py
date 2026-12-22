@@ -231,8 +231,281 @@ def _extract_templates(text: str, supported: tuple[str, ...]) -> tuple[list[str]
     return matched, warnings
 
 
+VIDEO_PRESET_VOICES = (
+    "ryan", "aiden", "serena", "vivian", "uncle_fu", "dylan", "eric", "ono_anna", "sohee",
+)
+VIDEO_STYLES = (
+    "natural", "warm", "excited", "deadpan", "dramatic", "whisper", "sad", "angry",
+)
+
+_DURATION_RE = re.compile(
+    r"(?:时长|长度)?\s*(?:为|是|用)?\s*(\d{1,2}|[一二两三四五六七八九十]{1,3})\s*(?:秒钟|秒)",
+    re.IGNORECASE,
+)
+_RATIO_RULES = (
+    ("9:16", re.compile(r"9\s*[:：比]\s*16|竖屏|竖版")),
+    ("16:9", re.compile(r"16\s*[:：比]\s*9|横屏|横版")),
+    ("1:1", re.compile(r"1\s*[:：比]\s*1|方屏|方形")),
+)
+
+_VIDEO_HEAD_RE = re.compile(
+    r"^\s*(?:请|帮我|麻烦|给我|我要|我想|能不能|可以)?\s*(?:用|使用)?\s*"
+    r"(?:本地|LTX|AI|人工智能)?\s*"
+    r"(?:(?:生成|做|制作|创作|画)\s*(?:一)?\s*(?:段|条|个|支)?\s*[^，。,：:；;\n]{0,24}?视频|文生视频)"
+    r"\s*[,，：:；;\s]*",
+    re.IGNORECASE,
+)
+
+_DURATION_TAIL_RE = re.compile(
+    r"[,，、\s]*(?:时长|长度)\s*(?:为|是|用)?\s*\d{1,2}\s*(?:秒钟|秒)"
+    r"|[,，、]\s*\d{1,2}\s*(?:秒钟|秒)",
+    re.IGNORECASE,
+)
+_RATIO_TAIL_RE = re.compile(
+    r"[,，、\s]*(?:画幅|比例|画面比例)?\s*(?:为|是)?\s*"
+    r"(?:16\s*[:：比]\s*9|16比9|9\s*[:：比]\s*16|9比16|1\s*[:：比]\s*1|1比1|横屏|横版|竖屏|竖版|方屏|方形)",
+    re.IGNORECASE,
+)
+_QUALITY_TAIL_RE = re.compile(
+    r"[,，、]\s*(?:画质|质量|模式|档位|档)?\s*(?:用|为|是)?\s*"
+    r"(?:高清|快速|均衡|balanced|quick)(?:画质|档|模式)?"
+    r"|\s+(?:quality\s+)?(?:balanced|quick)\b",
+    re.IGNORECASE,
+)
+
+_VOICE_HINTS = (
+    ("uncle_fu", re.compile(r"uncle\s*fu|大叔(?:音|音色|声音)|(?:用|换|用成)\s*大叔", re.IGNORECASE)),
+    ("serena", re.compile(r"女声(?:音色|配音|朗读)|(?:用|换)\s*女声", re.IGNORECASE)),
+    ("dylan", re.compile(r"男声(?:音色|配音|朗读)|(?:用|换)\s*男声", re.IGNORECASE)),
+)
+_STYLE_HINTS = (
+    ("warm", re.compile(r"(?:温暖|温柔)(?:的)?(?:语气|风格)|(?:语气|风格|用)\s*(?:温暖|温柔)")),
+    ("excited", re.compile(r"(?:兴奋|激动|热情)(?:的)?(?:语气|风格)|(?:语气|风格)\s*(?:兴奋|激动|热情)")),
+    ("dramatic", re.compile(r"(?:戏剧|夸张)(?:的)?(?:语气|风格)|(?:语气|风格)\s*(?:戏剧|夸张)")),
+    ("whisper", re.compile(r"耳语(?:的)?(?:语气|风格)?|悄悄(?:地)?(?:说|读|讲)|(?:语气|风格)\s*耳语")),
+    ("sad", re.compile(r"(?:悲伤|难过)(?:的)?(?:语气|风格)|(?:语气|风格)\s*(?:悲伤|难过)")),
+    ("angry", re.compile(r"(?:生气|愤怒)(?:的)?(?:语气|风格)|(?:语气|风格)\s*(?:生气|愤怒)")),
+    ("deadpan", re.compile(r"(?:严肃|冷淡)(?:的)?(?:语气|风格)|(?:语气|风格)\s*(?:严肃|冷淡)")),
+    ("natural", re.compile(r"自然(?:的)?(?:语气|风格)")),
+)
+
+_VOICE_TRAIL_RE = re.compile(
+    r"[,，、]\s*(?:用|以)?\s*(?:大叔|女声|男声|女生|男生|serena|vivian|uncle[_ ]?fu|dylan|ryan|aiden)"
+    r"(?:的)?(?:音色|声音)?$",
+    re.IGNORECASE,
+)
+_STYLE_TRAIL_RE = re.compile(
+    r"[,，、]\s*(?:用|以)?\s*(?:温暖|温柔|自然|兴奋|激动|热情|严肃|冷淡|戏剧|夸张|耳语|悲伤|生气|愤怒)"
+    r"(?:的)?(?:语气|风格|感觉)?$",
+)
+_RATIO_TRAIL_SIMPLE_RE = re.compile(
+    r"[,，、]\s*(?:横屏|横版|竖屏|竖版|方屏|方形|16\s*[:：比]\s*9|9\s*[:：比]\s*16|1\s*[:：比]\s*1)$",
+    re.IGNORECASE,
+)
+_INSTRUCT_TRAIL_RE = re.compile(
+    r"[,，、]\s*(?:用|以)?[^,，、]{0,20}(?:音色|语气|风格)[^,，、]*$"
+)
+_QUOTED_RE = re.compile(r"「([^」]{1,2000})」|“([^”]{1,2000})”|\"([^\"\n]{1,2000})\"")
+
+
+def _field(label: str, value: Any, source: str, display: str | None = None) -> dict[str, Any]:
+    return {
+        "field": label[0],
+        "label": label[1],
+        "value": value,
+        "display": display if display is not None else str(value),
+        "source": source,
+    }
+
+
+def _video_ratio(text: str) -> tuple[str | None, str | None]:
+    for ratio, pattern in _RATIO_RULES:
+        m = pattern.search(text)
+        if m:
+            return ratio, m.group(0)
+    return None, None
+
+
+def _video_voice_style(text: str) -> tuple[str | None, str | None, str | None, str | None]:
+    lowered = text.lower()
+    voice = None
+    voice_ev = None
+    for preset in VIDEO_PRESET_VOICES:
+        if preset.isascii() and re.search(rf"(?<![a-z0-9]){re.escape(preset)}(?![a-z0-9])", lowered):
+            voice, voice_ev = preset, preset
+            break
+    if voice is None:
+        for preset_id, pattern in _VOICE_HINTS:
+            m = pattern.search(text)
+            if m:
+                voice, voice_ev = preset_id, m.group(0)
+                break
+    style = None
+    style_ev = None
+    for style_id, pattern in _STYLE_HINTS:
+        m = pattern.search(text)
+        if m:
+            style, style_ev = style_id, m.group(0)
+            break
+    return voice, voice_ev, style, style_ev
+
+
+def _extract_video_text(raw: str) -> str:
+    quoted = _QUOTED_RE.search(raw)
+    if quoted:
+        candidate = next(g for g in quoted.groups() if g)
+        return candidate.strip()
+    parts = re.split(r"[:：]", raw, maxsplit=1)
+    candidate = parts[1] if len(parts) == 2 else re.sub(
+        r"^(?:请|帮我|麻烦)?\s*(?:生成配音|旁白配音|视频配音|文字转语音|配音|口播字幕成片|口播成片|口播视频|生成口播|旁白配音|配音生成|语音合成)\s*",
+        "",
+        raw,
+        flags=re.IGNORECASE,
+    )
+    candidate = re.sub(r"^\s*文案\s*(?:是|为)?\s*", "", candidate)
+    candidate = candidate.strip().strip("「」“”\"'").strip()
+    for _ in range(3):
+        before = candidate
+        for pattern in (_INSTRUCT_TRAIL_RE, _VOICE_TRAIL_RE, _STYLE_TRAIL_RE, _RATIO_TRAIL_SIMPLE_RE):
+            candidate = pattern.sub("", candidate).strip(" ,，、")
+        if candidate == before:
+            break
+    return candidate
+
+
+def _extract_video_params(workflow: RegisteredWorkflow, text: str) -> dict[str, Any]:
+    raw = (text or "").strip()
+    workflow_input = dict(workflow.workflow_input)
+    parsed: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    wid = workflow.workflow_id
+
+    if wid == "V01":
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    if wid == "V02":
+        default_duration = int(workflow_input.get("duration_s") or 3)
+        default_ratio = str(workflow_input.get("ratio") or "16:9")
+        default_quality = str(workflow_input.get("quality") or "quick")
+        default_prompt = str(workflow_input.get("prompt") or "").strip()
+
+        duration = default_duration
+        duration_source = "manifest_default"
+        dur_match = _DURATION_RE.search(raw)
+        if dur_match:
+            value = _cn_number(dur_match.group(1))
+            if value is not None and 2 <= int(value) <= 7 and float(value).is_integer():
+                duration = int(value)
+                duration_source = "voice"
+            else:
+                warnings.append(
+                    f"语音中的时长不在 2–7 秒范围内，已沿用默认时长 {default_duration} 秒"
+                )
+
+        ratio, _ = _video_ratio(raw)
+        ratio_source = "voice" if ratio is not None else "manifest_default"
+        if ratio is None:
+            ratio = default_ratio
+
+        quality = default_quality
+        quality_source = "manifest_default"
+        qm = re.search(
+            r"(?:画质|质量|模式|档)\s*(?:用|为|是)?\s*(高清|快速|均衡|balanced|quick)"
+            r"|[,，、]\s*(高清|快速|均衡)(?:画质)?\s*$"
+            r"|\b(quick|balanced)\b",
+            raw,
+            re.IGNORECASE,
+        )
+        if qm:
+            token = (qm.group(1) or qm.group(2) or qm.group(3) or "").lower()
+            if token in ("高清", "均衡", "balanced"):
+                quality = "balanced"
+                quality_source = "voice"
+            elif token in ("快速", "quick"):
+                quality = "quick"
+                quality_source = "voice"
+
+        prompt_candidate = _VIDEO_HEAD_RE.sub("", raw, count=1)
+        for _ in range(3):
+            before = prompt_candidate
+            prompt_candidate = _DURATION_TAIL_RE.sub("", prompt_candidate)
+            prompt_candidate = _RATIO_TAIL_RE.sub("", prompt_candidate)
+            prompt_candidate = _QUALITY_TAIL_RE.sub("", prompt_candidate)
+            prompt_candidate = prompt_candidate.strip(" \t\r\n,，、:：;；")
+            if prompt_candidate == before:
+                break
+        bare_command = re.fullmatch(
+            r"(?:请|帮我|执行|运行|跑一下|跑|用)?\s*[vV]\s*(?:0?\d{1,2}|[零〇一二两三四五六七八九十]{1,3})",
+            prompt_candidate,
+        )
+        if len(prompt_candidate) >= 2 and not bare_command:
+            prompt = prompt_candidate[:2000]
+            prompt_source = "voice"
+        else:
+            prompt = default_prompt
+            prompt_source = "manifest_default"
+            warnings.append("未识别到具体画面描述，已沿用 manifest 默认提示词")
+
+        workflow_input.update({
+            "prompt": prompt,
+            "duration_s": duration,
+            "ratio": ratio,
+            "quality": quality,
+        })
+        parsed.extend([
+            _field(("prompt", "画面提示词"), prompt, prompt_source, prompt),
+            _field(("duration_s", "时长(秒)"), duration, duration_source, f"{duration} 秒"),
+            _field(("ratio", "画幅比例"), ratio, ratio_source),
+            _field(("quality", "画质档位"), quality, quality_source),
+        ])
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    if wid in ("V03", "V04"):
+        default_text = str(workflow_input.get("text") or "").strip()
+        default_voice = str(workflow_input.get("voice") or "serena")
+        default_style = str(workflow_input.get("style") or "natural")
+
+        extracted_text = _extract_video_text(raw)
+        if len(extracted_text) >= 1:
+            narration = extracted_text[:2000]
+            text_source = "voice"
+        else:
+            narration = default_text
+            text_source = "manifest_default"
+            warnings.append("未识别到旁白文案，已沿用 manifest 默认文案")
+
+        voice, _, style, _ = _video_voice_style(raw)
+        voice_source = "voice" if voice is not None else "manifest_default"
+        style_source = "voice" if style is not None else "manifest_default"
+        voice = voice or default_voice
+        style = style or default_style
+        if "克隆" in raw:
+            warnings.append("声音克隆需要本人明确授权，本工作流只使用预设音色，未启用声音克隆")
+
+        workflow_input.update({"text": narration, "voice": voice, "style": style})
+        parsed.extend([
+            _field(("text", "旁白文案"), narration, text_source, narration),
+            _field(("voice", "预设音色"), voice, voice_source),
+            _field(("style", "朗读语气"), style, style_source),
+        ])
+
+        if wid == "V04":
+            default_ratio = str(workflow_input.get("ratio") or "9:16")
+            ratio, _ = _video_ratio(raw)
+            ratio_source = "voice" if ratio is not None else "manifest_default"
+            ratio = ratio or default_ratio
+            workflow_input["ratio"] = ratio
+            parsed.append(_field(("ratio", "画幅比例"), ratio, ratio_source))
+
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+
 def extract_workflow_params(workflow: RegisteredWorkflow, text: str) -> dict[str, Any]:
     """Return effective input plus display-ready parsed parameter fields."""
+    if workflow.workflow_key == "video-v1":
+        return _extract_video_params(workflow, text)
     normalized = _normalize(text)
     workflow_input = dict(workflow.workflow_input)
     parsed: list[dict[str, Any]] = []

@@ -9,7 +9,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import MAX_LISTEN_TIMEOUT_S, VoiceBridgeError, VoiceClient
-from .hermass_executor import HermassWorkflowExecutor
+from .video_executor import MultiPackExecutor
 from .voice_messages import attach_message
 from .workflow_router import VOICE_WORKFLOW_BOUNDARY, VoiceWorkflowService
 
@@ -52,10 +52,7 @@ class VoiceMcpTools:
         if self._workflow_service is None:
             executor = self._executor
             if executor is None:
-                try:
-                    executor = HermassWorkflowExecutor()
-                except Exception:  # noqa: BLE001 - fail closed, executor stays unavailable
-                    executor = None
+                executor = MultiPackExecutor()
             self._workflow_service = VoiceWorkflowService(
                 manifest_path=self._manifest_path,
                 ledger_path=self._ledger_path,
@@ -102,9 +99,16 @@ class VoiceMcpTools:
             "boundary": VOICE_BOUNDARY,
         }
 
-    def prepare_voice_workflow(self, text: str, draft_id: str | None = None) -> dict[str, Any]:
+    def prepare_voice_workflow(
+        self,
+        text: str,
+        draft_id: str | None = None,
+        workflow_id: str | None = None,
+    ) -> dict[str, Any]:
         try:
-            return attach_message(self._service().prepare(text, draft_id=draft_id))
+            return attach_message(self._service().prepare(
+                text, draft_id=draft_id, workflow_id=workflow_id
+            ))
         except Exception:  # noqa: BLE001 - fail closed without leaking details
             return attach_message({"status": "error", "code": "ERR_VOICE_WORKFLOW_UNAVAILABLE"})
 
@@ -173,15 +177,22 @@ def create_mcp(tools: VoiceMcpTools | None = None) -> FastMCP:
     @mcp.tool(
         name="prepare_voice_workflow",
         description=(
-            "Deterministically match a voice draft to one registered Workbench "
-            "Action workflow and return the exact proposed action, risk level, "
+            "Deterministically match a draft to a registered Workbench Action "
+            "workflow (Hermass H01-H10 or local video V01-V05, or explicit "
+            "workflow_id) and return the exact proposed action, risk level, "
             "run_id, input_hash and a short-lived confirm_token. Read-only: "
             "never executes anything. Show the proposal to the user before "
             "asking for confirmation."
         ),
     )
-    def prepare_voice_workflow(text: str, draft_id: str | None = None) -> dict[str, Any]:
-        return service.prepare_voice_workflow(text, draft_id=draft_id)
+    def prepare_voice_workflow(
+        text: str,
+        draft_id: str | None = None,
+        workflow_id: str | None = None,
+    ) -> dict[str, Any]:
+        return service.prepare_voice_workflow(
+            text, draft_id=draft_id, workflow_id=workflow_id
+        )
 
     @mcp.tool(
         name="approve_voice_workflow",

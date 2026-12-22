@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1520" viewBox="0 0 1900 1520">
+<rect width="1900" height="1520" fill="#F4F7FB"/>
+<text x="70" y="80" font-family="Hiragino Sans GB, sans-serif" font-size="44" font-weight="700" fill="#14213D">AISI 私董会平台 · 会议能力关系图（M0 + M1）</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="23" fill="#4B5B74">本地 MOSS 转写分离 · 文件/现场录音 · 本地 LLM 引用摘要 · 人工审核后走 AISI 官方领域层入账与生成纪要</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="345" y1="340" x2="580" y2="410" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="340" x2="950" y2="410" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="340" x2="1320" y2="410" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="650" y1="595" x2="490" y2="670" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1250" y1="595" x2="1410" y2="670" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="802" x2="990" y2="802" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1130" y1="935" x2="700" y2="1010" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="1110" x2="990" y2="1110" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="1210" x2="1410" y2="1285" stroke="#9A6700" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="1485" y="372" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">只读席位</text>
+<text x="928" y="772" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#1D4ED8">候选</text>
+<text x="995" y="960" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">人工确认 review.json</text>
+<text x="928" y="1080" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">回读</text>
+<text x="1425" y="1242" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#9A6700">审计与回执</text>
+<rect x="70" y="165" width="550" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="175" rx="6" fill="#1D4ED8"/>
+<text x="104" y="211" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">输入 · 文件 ingest 与现场录音 record</text>
+<text x="104" y="245" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">ingest：wav / m4a / mp3 / mp4 等音视频导入</text>
+<text x="104" y="275" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">record：ffmpeg 采集麦克风或 BlackHole 回环</text>
+<text x="104" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">统一 16kHz 单声道 PCM16 WAV（0600）+ 哈希</text>
+<rect x="675" y="165" width="550" height="175" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="675" y="165" width="12" height="175" rx="6" fill="#0F766E"/>
+<text x="709" y="211" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">本地推理 · MOSS 转写与说话人分离</text>
+<text x="709" y="245" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">moss_transcribe_diarize_server（仅绑 loopback）</text>
+<text x="709" y="275" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">OpenMOSS 官方钉死权重（非第三方 8bit）</text>
+<text x="709" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">SSE 读取 transcript.text.done 的 segments</text>
+<rect x="1280" y="165" width="550" height="175" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="1280" y="165" width="12" height="175" rx="6" fill="#6D28D9"/>
+<text x="1314" y="211" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">AISI 只读桥（日常席位核对）</text>
+<text x="1314" y="245" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">sqlite3 URI mode=ro + PRAGMA query_only=ON</text>
+<text x="1314" y="275" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">只读 seats / meetings 获取席位编号与角色</text>
+<text x="1314" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">只读查询不写库，用于 S01/S02 绑定席位</text>
+<rect x="240" y="410" width="1420" height="185" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="240" y="410" width="12" height="185" rx="6" fill="#BE123C"/>
+<text x="274" y="456" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">MeetingStore · 独立私有 SQLite（0700 目录 / 0600 文件）</text>
+<text x="274" y="490" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">独立 meetings.db，与 AISI 生产库物理隔离；记录 audio_sha256 与引用分段 segment_indices</text>
+<text x="274" y="520" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">状态机 imported → transcribing → ready / failed（失败保留原 WAV，支持 retry 与全文搜索）</text>
+<text x="274" y="550" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">说话人映射与改派审计；aisi_commit_json 记录已提交的 commit_hash（幂等防重复）</text>
+<rect x="70" y="670" width="840" height="265" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="670" width="12" height="265" rx="6" fill="#1D4ED8"/>
+<text x="104" y="716" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">带引用摘要与候选提取（summary.py）</text>
+<text x="104" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">默认确定性规则：纯本地离线、零 LLM 费用</text>
+<text x="104" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">可选本地 Ollama（--llm-url，默认超时 600s）</text>
+<text x="104" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">实测 qwen3:8b 25.1s 出稿、4 条候选引用驳回 0</text>
+<text x="104" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">无效引用强制剔除；外部云模型标 cloud_llm_used</text>
+<text x="104" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">结论候选只作投票候选，不冒充投票结果</text>
+<rect x="990" y="670" width="840" height="265" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="990" y="670" width="12" height="265" rx="6" fill="#0F766E"/>
+<text x="1024" y="716" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">历史搜索、导出与人工审核单（review）</text>
+<text x="1024" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">list --query 全文搜索；导出 MD / JSONL / 候选包</text>
+<text x="1024" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">review 生成 review.json（0600）供人工逐项审阅</text>
+<text x="1024" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">核对：说话人席位、发言类型、行动责任席与截止日</text>
+<text x="1024" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">due_hint（如「下周三」）仅作提示推算候选日期</text>
+<text x="1024" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">默认 confirmed=false、human_reviewed=false</text>
+<rect x="70" y="1010" width="840" height="200" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="70" y="1010" width="12" height="200" rx="6" fill="#6D28D9"/>
+<text x="104" y="1056" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">AISI 确认式写入桥（commit-aisi --confirm）</text>
+<text x="104" y="1090" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">双闸门：human_reviewed=true 且命令显式 --confirm</text>
+<text x="104" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">只调 AISI 官方 domain 状态机与 add_* 函数</text>
+<text x="104" y="1150" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">BEGIN IMMEDIATE 单事务，异常整单回滚</text>
+<text x="104" y="1180" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">commit_hash 幂等：重放返回 already_committed</text>
+<rect x="990" y="1010" width="840" height="200" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="990" y="1010" width="12" height="200" rx="6" fill="#0F766E"/>
+<text x="1024" y="1056" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">独立回读与 AISI 官方正式纪要</text>
+<text x="1024" y="1090" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">提交后新开 mode=ro 只读连接 + AISI repos 核对</text>
+<text x="1024" y="1120" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">核对发言席位、行动项(pending)、投票候选池</text>
+<text x="1024" y="1150" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">不直写 minutes / conclusions 表</text>
+<text x="1024" y="1180" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">正式纪要由 AISI domain.generate_minutes 生成</text>
+<rect x="70" y="1285" width="1720" height="170" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1285" width="12" height="170" rx="6" fill="#9A6700"/>
+<text x="104" y="1331" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">验收证据与隐私硬边界（2026-12-22 本机实测）</text>
+<text x="104" y="1365" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">写入验收只在生产库临时副本执行：4 发言 / 1 行动 / 1 候选 + 官方纪要成功，生产库 SHA-256 零变化</text>
+<text x="104" y="1395" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">全部测试 375 passed, 1 skipped；package_core 隔离清单未新增任何会议模块文件</text>
+<text x="104" y="1425" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">音频与数据默认全在本机（0700/0600）；只有用户显式指定非 loopback LLM 才外发并显著告警</text>
+</svg>

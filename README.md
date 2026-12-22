@@ -83,6 +83,83 @@ Developer ID signing for notarized distribution.
 - [语音输入插件使用说明书](docs/语音输入插件-使用说明书.md)
 - [关系图](docs/语音输入插件-关系图.png)
 
+### Local video generation domain (`video-v1`)
+
+In addition to `workflows/hermass/v1/manifest.json` (`H01`–`H10`), the voice
+service loads `workflows/video/v1/manifest.json` (`video-v1`, `V01`–`V05`) by
+default when both files are present (explicit `manifest_path` still loads only
+one pack). Video workflows run entirely on loopback Phosphene
+(`http://127.0.0.1:8930`, LTX-2.5 t2v and Qwen3-TTS preset voices only, never
+`voice_consent`) plus local FFmpeg/Pillow, and verify every artifact with
+independent `ffprobe` + SHA-256 readback:
+
+- `V01` engine health (R1), `V02` LTX text-to-video (R2), `V03` narration
+  speech (R2), `V04` narration + subtitle MP4 (R2), `V05` external publishing
+  (R3 `manual_takeover`, never auto-submitted).
+- `MultiPackExecutor` dispatches by `workflow.workflow_key`; `VoiceWorkflowService`
+  also falls back to `MultiPackExecutor` when no executor is injected, so the
+  local CLI works out of the box. `prepare_voice_workflow` accepts optional
+  `workflow_id` and plugin MCP `toolTimeoutMs` is 900000 for multi-minute renders.
+- Local usage without opening Kimi Code:
+
+```bash
+uv run workbench-voice video-status
+uv run workbench-voice run --workflow V04 --yes "一句话口播文案，本地直接出字幕成片。"
+uv run workbench-voice start        # if F8 command bridge is not running yet
+uv run workbench-voice daemon start # F8 voice -> native macOS confirm dialog (default Cancel)
+uv run workbench-voice daemon stop  # do not run daemon and /workbench-action-voice:listen together
+```
+
+Additional voice UX helpers (Python-only, companion binary untouched):
+- Spoken workflow IDs (`V零二`, `v2`, `V二`, `H零四`) match `V02`/`H04` with
+  alphanumeric word boundaries; bare-id video commands fall back to the default
+  prompt with a warning instead of using the command itself as the scene prompt.
+- `scripts/sync-domain-vocabulary.py` builds `vibe-coding` / `video-gen` / `quant`
+  hotword packs plus manifest titles/aliases with priority
+  existing → packs → titles → aliases and a 200-term cap (matching Swift
+  `VoiceVocabulary.maxEntries`), `.bak` backups, Hex vocabulary sync, and
+  `--add-replacement "错词=>正词"` merges into `replacements.txt` (re-read by the
+  companion on every transcription, effective without restarting). Use Chinese
+  homophone pairs only in replacements; English casing belongs to Hex hints.
+- CLI `daemon` executes confirmed jobs in a single-worker serial background queue
+  so listening continues for the next utterance; finished artifacts are revealed
+  in Finder (`--no-reveal` or `WORKBENCH_VOICE_REVEAL_ARTIFACT=0` disables, `--sync`
+  restores blocking mode), and shutdown/`close()` waits for queued jobs.
+
+- [本地视频生成使用说明书](docs/视频生成领域扩展-使用说明书.md)
+- [视频生成关系图](docs/视频生成领域扩展-关系图.png)
+
+## Local meeting speaker diarization and cited summaries (`workbench-meeting`)
+
+`src/workbench_action/meeting/` adds a private meeting store and CLI for AISI
+boards. Audio/video files are converted to 16 kHz mono WAV, transcribed with
+speaker diarization via Voxt's bundled loopback MOSS server binary and the
+official `OpenMOSS-Team/MOSS-Transcribe-Diarize` checkpoint at Voxt-pinned
+revision (`704aa4a9c304e8520be88901e0d1960158ef5b15` under
+`~/.local/share/aisi-meetings/models/moss-native-pinned`), and read from SSE
+`transcript.text.done` events. Default summaries and optional user-chosen LLM
+summaries enforce real `segment_indices` citations (`rejected_citations` for
+dropped invalid refs; `cloud_llm_used` flag for non-loopback LLM URLs).
+
+The AISI bridge opens `aisi_board.db` strictly read-only (`mode=ro` +
+`query_only=ON`) to map `S01`/`S02` labels to real seat codes (or custom guest
+names, with manual correction). It never writes AISI's ledger or official
+`minutes` tables; exports produce watermarked candidate Markdown, JSONL, and an
+AISI candidate archive bundle with SHA-256 manifests. Failed transcriptions
+keep the WAV on disk for `retry`. Private store directories are `0700` and files
+`0600`.
+
+```bash
+uv run workbench-meeting status
+uv run workbench-meeting aisi-seats
+uv run workbench-meeting ingest meeting.m4a --title "Weekly board"
+uv run workbench-meeting map-speaker --meeting <id> --label S01 --seat-code H-CHAIR
+uv run workbench-meeting export --meeting <id> --out ./meeting-export
+```
+
+- [AISI 会议能力使用说明书](docs/AISI会议能力-使用说明书.md)
+- [AISI 会议能力关系图](docs/AISI会议能力-关系图.png)
+
 ## Signed workflow pack
 
 The workflow manifest lives at `workflows/hermass/v1/manifest.json`

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1300" viewBox="0 0 1900 1300">
+<rect width="1900" height="1300" fill="#F4F7FB"/>
+<text x="70" y="80" font-family="Hiragino Sans GB, sans-serif" font-size="44" font-weight="700" fill="#14213D">Workbench Voice × 本地视频生成（video-v1）关系图</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="24" fill="#4B5B74">三种使用方式共享同一确认/授权/证据内核 · 全程本机 Phosphene + FFmpeg · 独立 ffprobe 回读</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="345" y1="340" x2="520" y2="445" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="340" x2="950" y2="445" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="340" x2="1380" y2="445" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="800" y1="655" x2="520" y2="765" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="890" x2="990" y2="890" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="1020" x2="1100" y2="1100" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1190" y1="1175" x2="1260" y2="1175" stroke="#9A6700" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="985" y="395" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">F8 草稿经 Unix Socket 送入</text>
+<text x="925" y="852" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#1D4ED8">执行</text>
+<text x="1190" y="1038" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">ffprobe 回读</text>
+<rect x="70" y="165" width="550" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="175" rx="6" fill="#1D4ED8"/>
+<text x="104" y="211" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">入口 A · 本地 CLI 一句话</text>
+<text x="104" y="251" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">workbench-voice run &quot;...&quot; [--yes]</text>
+<text x="104" y="284" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">workbench-voice video-status</text>
+<text x="104" y="317" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">无需打开 Kimi Code · 终端显式确认</text>
+<rect x="675" y="165" width="550" height="175" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="675" y="165" width="12" height="175" rx="6" fill="#0F766E"/>
+<text x="709" y="211" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">入口 B · F8 语音 + 本地守护</text>
+<text x="709" y="251" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">F8（指挥命令模式）→ 本地语音桥</text>
+<text x="709" y="284" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">workbench-voice daemon start</text>
+<text x="709" y="317" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">macOS 原生确认弹窗（默认按钮=取消）</text>
+<rect x="1280" y="165" width="550" height="175" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="1280" y="165" width="12" height="175" rx="6" fill="#6D28D9"/>
+<text x="1314" y="211" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">入口 C · Kimi Code 插件 MCP</text>
+<text x="1314" y="251" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">/workbench-action-voice:listen</text>
+<text x="1314" y="284" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">prepare → 聊天确认 → approve（R2）</text>
+<text x="1314" y="317" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">同一组 5 个 MCP 工具（超时 900s）</text>
+<rect x="240" y="445" width="1420" height="210" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="240" y="445" width="12" height="210" rx="6" fill="#BE123C"/>
+<text x="274" y="491" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">VoiceWorkflowService · 多工作流包与授权证据内核</text>
+<text x="274" y="531" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">同时加载 hermass-v1（H01–H10）与 video-v1（V01–V05）· 确定性参数抽取 parsed_params</text>
+<text x="274" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">确认令牌 + run_id + input_hash 绑定 · R2 签发精确短期 WorkflowGrant · 一次性消费防重</text>
+<text x="274" y="597" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">脱敏证据账本 0600（只记哈希与路径）· R3 manual_takeover · R4 始终拒绝</text>
+<rect x="70" y="765" width="840" height="255" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="765" width="12" height="255" rx="6" fill="#1D4ED8"/>
+<text x="104" y="811" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">video-v1 工作流包</text>
+<text x="104" y="851" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">V01 本地视频引擎体检（R1 只读）</text>
+<text x="104" y="884" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">V02 本地文生视频 LTX-2.5（R2）</text>
+<text x="104" y="917" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">V03 本地旁白配音 Qwen3-TTS（R2，仅预设音色）</text>
+<text x="104" y="950" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">V04 本地口播字幕成片（R2，配音 + FFmpeg 字幕）</text>
+<text x="104" y="983" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">V05 发布到外部平台（R3，禁止自动提交）</text>
+<rect x="990" y="765" width="840" height="255" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="990" y="765" width="12" height="255" rx="6" fill="#0F766E"/>
+<text x="1024" y="811" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">本机执行后端（仅 loopback 127.0.0.1:8930）</text>
+<text x="1024" y="851" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">Phosphene（本机运行）· 模型位于外置盘 My PSSD</text>
+<text x="1024" y="884" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">LTX-2.5 4-bit 文生视频 · /queue/add + /status 轮询</text>
+<text x="1024" y="917" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">Qwen3-TTS 配音 · /speech/generate（不设 voice_consent）</text>
+<text x="1024" y="950" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">本地 FFmpeg 画幅归一化/合成 · Pillow 字幕 PNG 卡片</text>
+<text x="1024" y="983" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">幂等：video-jobs.json 绑定 run_id 与 job_id 防重复提交</text>
+<rect x="70" y="1100" width="1120" height="150" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="1100" width="12" height="150" rx="6" fill="#0F766E"/>
+<text x="104" y="1146" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">独立回读（ffprobe + SHA-256）</text>
+<text x="104" y="1186" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">实测视频流/音轨、精确宽高、时长容差（V02 ≤0.35s）· 不通过记 ERR_READBACK_FAILED 且不重试</text>
+<rect x="1260" y="1100" width="570" height="150" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="1260" y="1100" width="12" height="150" rx="6" fill="#9A6700"/>
+<text x="1294" y="1146" font-family="Hiragino Sans GB, sans-serif" font-size="28" font-weight="700" fill="#14213D">本地产物目录（0700）</text>
+<text x="1294" y="1186" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">~/.local/state/workbench-voice/</text>
+<text x="1294" y="1219" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#4B5B74">artifacts/video/&lt;run_id&gt;.mp4 / .wav</text>
+</svg>

@@ -247,6 +247,205 @@ def cmd_approve(args: argparse.Namespace) -> int:
     return 1
 
 
+def _daemon_pid_file() -> Path:
+    return default_runtime_dir() / "daemon.pid"
+
+
+def _daemon_log_file() -> Path:
+    return default_runtime_dir() / "daemon.log"
+
+
+def _is_our_daemon(pid: int) -> bool:
+    try:
+        completed = subprocess.run(
+            ["ps", "-p", str(pid), "-o", "command="],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    command = completed.stdout.strip()
+    return (
+        "workbench_action.voice.cli" in command
+        and "daemon" in command
+        and "--foreground" in command
+    )
+
+
+def _print_card_summary_to(proposal: dict, stream) -> None:
+    def emit(line: str) -> None:
+        print(line, file=stream)
+
+    card = proposal.get("confirmation") or {}
+    if card:
+        emit(f"① {card.get('title')}")
+        emit(f"② 动作与参数：{card.get('action')}")
+        emit(f"③ 风险：{card.get('risk')}")
+        for item in card.get("what_to_confirm") or []:
+            emit(f"④ - {item}")
+        emit(f"⑤ {card.get('question')}")
+    for warning in proposal.get("param_warnings") or []:
+        emit(f"参数提示：{warning}")
+    emit(f"run_id={proposal.get('run_id')} input_hash={proposal.get('input_hash')}")
+
+
+def _print_card_summary(proposal: dict) -> None:
+    _print_card_summary_to(proposal, sys.stdout)
+
+
+def cmd_prepare(args: argparse.Namespace) -> int:
+    text = args.text
+    if args.stdin:
+        text = sys.stdin.read()
+    service = VoiceWorkflowService()
+    result = attach_message(service.prepare(text or "", workflow_id=args.workflow))
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result.get("status") in ("needs_confirmation", "manual_takeover") else 1
+    _print_card_summary(result)
+    if result.get("status") != "needs_confirmation":
+        print(f"结果：{result.get('status')} {result.get('message') or ''}")
+    return 0 if result.get("status") == "needs_confirmation" else 1
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    from .local_runner import run_text_command
+
+    text = args.text
+    if args.stdin:
+        text = sys.stdin.read()
+    service = VoiceWorkflowService()
+
+    def confirm(proposal: dict) -> bool:
+        _print_card_summary_to(proposal, sys.stderr if args.json else sys.stdout)
+        if args.yes:
+            return True
+        if not sys.stdin.isatty():
+            return False
+        try:
+            answer = input("确认执行上述方案？[y/N] ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            return False
+        return answer in ("y", "yes", "是", "确认")
+
+    result = run_text_command(
+        text or "",
+        workflow_id=args.workflow,
+        service=service,
+        confirm_fn=confirm,
+        interactive=False,
+    )
+    if result.get("status") == "awaiting_confirmation" and not args.json:
+        proposal = result.get("proposal") or {}
+        if proposal.get("confirmation"):
+            _print_card_summary(proposal)
+        print("未确认，未执行。人类操作者可加 --yes 或在交互终端输入 y 明确确认。")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") == "completed" else 1
+
+
+def cmd_video_status(args: argparse.Namespace) -> int:
+    from .local_runner import run_text_command
+
+    service = VoiceWorkflowService()
+    result = run_text_command(
+        "本地视频引擎体检",
+        workflow_id="V01",
+        confirmed=True,
+        service=service,
+        interactive=False,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") == "completed" else 1
+
+
+def cmd_daemon(args: argparse.Namespace) -> int:
+    pid_file = _daemon_pid_file()
+    if args.daemon_action == "start":
+        if pid_file.is_file():
+            try:
+                pid = int(pid_file.read_text("utf-8").strip())
+            except ValueError:
+                pid = 0
+            if pid and _is_our_daemon(pid):
+                print(f"daemon already running: pid={pid}")
+                return 0
+            pid_file.unlink(missing_ok=True)
+        ensure_private_dir(default_runtime_dir())
+        log = _daemon_log_file()
+        log.touch(mode=0o600, exist_ok=True)
+        log.chmod(0o600)
+        with log.open("a", encoding="utf-8") as stream:
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "workbench_action.voice.cli", "daemon", "foreground"],
+                stdin=subprocess.DEVNULL,
+                stdout=stream,
+                stderr=stream,
+                start_new_session=True,
+                close_fds=True,
+            )
+        pid_file.write_text(f"{proc.pid}\n", encoding="utf-8")
+        pid_file.chmod(0o600)
+        time.sleep(0.5)
+        if proc.poll() is not None:
+            print("error: daemon exited immediately; see daemon.log", file=sys.stderr)
+            return 1
+        print(f"started daemon: pid={proc.pid}（确认弹窗为 macOS 原生对话框，默认按钮为取消）")
+        return 0
+
+    if args.daemon_action == "stop":
+        if not pid_file.is_file():
+            print("daemon already stopped")
+            return 0
+        try:
+            pid = int(pid_file.read_text("utf-8").strip())
+        except (OSError, ValueError):
+            print("error: invalid daemon pid file", file=sys.stderr)
+            return 1
+        if not _is_our_daemon(pid):
+            print("error: pid does not belong to voice daemon; refusing to signal", file=sys.stderr)
+            return 1
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(30):
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                pid_file.unlink(missing_ok=True)
+                print("daemon stopped")
+                return 0
+            time.sleep(0.1)
+        print("error: daemon did not stop", file=sys.stderr)
+        return 1
+
+    if args.daemon_action == "status":
+        if not pid_file.is_file():
+            print("daemon: stopped")
+            return 1
+        try:
+            pid = int(pid_file.read_text("utf-8").strip())
+        except ValueError:
+            print("daemon: invalid pid file")
+            return 1
+        if _is_our_daemon(pid):
+            print(f"daemon: running pid={pid}")
+            return 0
+        print("daemon: stale pid file")
+        return 1
+
+    # foreground
+    from .local_runner import VoiceCommandDaemon
+
+    daemon = VoiceCommandDaemon(
+        async_execute=not args.sync,
+        reveal_fn=(lambda _p: None) if args.no_reveal else None,
+    )
+    print("workbench-voice daemon listening（单草稿单消费者；请勿同时运行 /workbench-action-voice:listen）", flush=True)
+    daemon.run_forever(max_drafts=1 if args.once else None)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="workbench-voice")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -282,6 +481,31 @@ def build_parser() -> argparse.ArgumentParser:
     approve.add_argument("--ttl", type=float, default=300.0)
     approve.add_argument("--approved", action="store_true")
     approve.set_defaults(func=cmd_approve)
+
+    prepare = sub.add_parser("prepare", help="match text to a workflow and print the confirmation card (read-only)")
+    prepare.add_argument("text", nargs="?")
+    prepare.add_argument("--stdin", action="store_true")
+    prepare.add_argument("--workflow", help="explicit workflow id (e.g. V02), skips fuzzy matching")
+    prepare.add_argument("--json", action="store_true")
+    prepare.set_defaults(func=cmd_prepare)
+
+    run = sub.add_parser("run", help="prepare + confirm + R2 grant + execute + readback locally (no Kimi Code needed)")
+    run.add_argument("text", nargs="?")
+    run.add_argument("--stdin", action="store_true")
+    run.add_argument("--workflow", help="explicit workflow id (e.g. V02), skips fuzzy matching")
+    run.add_argument("--yes", action="store_true", help="operator explicitly confirms the action typed on this command line")
+    run.add_argument("--json", action="store_true", help="stdout only JSON; confirmation card goes to stderr")
+    run.set_defaults(func=cmd_run)
+
+    video_status = sub.add_parser("video-status", help="run V01 local video engine health check (R1, read-only)")
+    video_status.set_defaults(func=cmd_video_status)
+
+    daemon = sub.add_parser("daemon", help="local voice-bridge consumer with macOS native confirmation dialog")
+    daemon.add_argument("daemon_action", choices=["start", "stop", "status", "foreground"])
+    daemon.add_argument("--once", action="store_true", help="foreground mode: exit after processing one draft")
+    daemon.add_argument("--sync", action="store_true", help="foreground: block listening while each job runs")
+    daemon.add_argument("--no-reveal", action="store_true", help="do not reveal finished artifacts in Finder")
+    daemon.set_defaults(func=cmd_daemon)
     return parser
 
 

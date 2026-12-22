@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "workflow_id": "video-v1",
+  "connector_version": "0.1.0",
+  "description": "Local video generation workflow pack V01-V05 backed by loopback Phosphene (LTX-2.5, Qwen3-TTS) and local FFmpeg/ffprobe. External publishing is R3 manual takeover only.",
+  "signing": {
+    "algorithm": "HMAC-SHA256",
+    "key_env": "WORKBENCH_ACTION_SIGNING_KEY",
+    "canonicalization": "json sort_keys compact utf-8"
+  },
+  "workflows": [
+    {
+      "id": "V01",
+      "title": "本地视频引擎体检",
+      "risk": 1,
+      "entry": "LOCAL_PHOSPHENE_STATUS",
+      "input": {
+        "check_models": true
+      },
+      "expected_evidence": {
+        "engine_reachable": true,
+        "ltx_installed": true
+      },
+      "aliases": [
+        "视频引擎体检",
+        "视频引擎状态",
+        "本地视频状态",
+        "视频模型状态",
+        "检查视频引擎",
+        "检查本地视频引擎",
+        "video engine status"
+      ]
+    },
+    {
+      "id": "V02",
+      "title": "本地文生视频",
+      "risk": 2,
+      "entry": "LOCAL_LTX_T2V",
+      "input": {
+        "prompt": "雨后城市街道，霓虹倒影，电影感镜头缓慢推进",
+        "duration_s": 3,
+        "ratio": "16:9",
+        "quality": "quick"
+      },
+      "expected_evidence": {
+        "ffprobe_verified": true,
+        "has_video_stream": true
+      },
+      "aliases": [
+        "文生视频",
+        "生成视频",
+        "生成一段视频",
+        "生成一个视频",
+        "生成个视频",
+        "做个视频",
+        "做一段视频",
+        "做条视频",
+        "拍一段视频",
+        "LTX视频",
+        "ltx",
+        "text to video"
+      ],
+      "patterns": [
+        "(?:生成|做|制作|创作|画)一?(?:段|条|个|支)?(?:\\d+|[一二两三四五六七八九十]+)?秒?(?:的)?[^，。！？\\n]{0,8}视频"
+      ],
+      "negative_patterns": [
+        "口播",
+        "字幕成片",
+        "发布",
+        "配音"
+      ]
+    },
+    {
+      "id": "V03",
+      "title": "本地旁白配音",
+      "risk": 2,
+      "entry": "LOCAL_TTS_SPEECH",
+      "input": {
+        "text": "欢迎使用本地语音视频工作台。",
+        "voice": "serena",
+        "style": "natural"
+      },
+      "expected_evidence": {
+        "ffprobe_verified": true,
+        "has_audio_stream": true
+      },
+      "aliases": [
+        "旁白配音",
+        "生成配音",
+        "视频配音",
+        "文字转语音",
+        "配音生成",
+        "本地配音",
+        "语音合成",
+        "tts",
+        "text to speech"
+      ]
+    },
+    {
+      "id": "V04",
+      "title": "本地口播字幕成片",
+      "risk": 2,
+      "entry": "LOCAL_NARRATION_VIDEO",
+      "input": {
+        "text": "一句话说清楚你的产品价值，剩下的交给本地工作台。",
+        "voice": "serena",
+        "style": "natural",
+        "ratio": "9:16"
+      },
+      "expected_evidence": {
+        "ffprobe_verified": true,
+        "has_video_stream": true,
+        "has_audio_stream": true
+      },
+      "aliases": [
+        "口播成片",
+        "字幕成片",
+        "口播视频",
+        "生成口播",
+        "做一条口播",
+        "口播短片",
+        "旁白成片",
+        "口播字幕",
+        "narration video"
+      ],
+      "patterns": [
+        "(?:口播|旁白)[^，。！？\\n]{0,8}(?:成片|视频|短片)"
+      ]
+    },
+    {
+      "id": "V05",
+      "title": "发布视频到外部平台",
+      "risk": 3,
+      "entry": "MANUAL_PUBLISH_ONLY",
+      "input": {
+        "auto_publish": false
+      },
+      "expected_evidence": {
+        "manual_takeover": true,
+        "never_auto_submit": true
+      },
+      "aliases": [
+        "发布视频",
+        "发视频",
+        "上传到抖音",
+        "发到抖音",
+        "发到小红书",
+        "发到B站",
+        "发到视频号",
+        "发布到抖音",
+        "发布到小红书",
+        "抖音发布",
+        "小红书发布",
+        "publish video"
+      ],
+      "patterns": [
+        "(?:发布|上传|发)(?:一)?(?:段|条|个)?视频[^，。！？\\n]{0,8}(?:抖音|小红书|视频号|B站|快手|YouTube|TikTok)"
+      ]
+    }
+  ]
+}

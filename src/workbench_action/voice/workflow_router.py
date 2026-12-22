@@ -32,6 +32,7 @@ from ..evidence import EvidenceWriter
 from ..grants import CODE_FORBIDDEN, CODE_WORKFLOW_GRANT, PolicyEngine, WorkflowGrant
 
 DEFAULT_MANIFEST = Path(__file__).resolve().parents[3] / "workflows" / "hermass" / "v1" / "manifest.json"
+DEFAULT_VIDEO_MANIFEST = Path(__file__).resolve().parents[3] / "workflows" / "video" / "v1" / "manifest.json"
 DEFAULT_PROPOSAL_TTL_S = 600.0
 _STRATEGY_INPUT_WORKFLOWS = frozenset({"H04", "H05", "H06", "H07", "H08", "H10"})
 VOICE_WORKFLOW_BOUNDARY = (
@@ -79,6 +80,16 @@ def _redact_mismatch_sample(text: str) -> str:
     return sample[:80]
 
 
+def default_manifest_paths() -> list[Path]:
+    env_multi = os.environ.get("WORKBENCH_ACTION_MANIFESTS", "").strip()
+    if env_multi:
+        return [Path(part).expanduser() for part in env_multi.split(":") if part.strip()]
+    env_single = os.environ.get("WORKBENCH_ACTION_MANIFEST", "").strip()
+    if env_single:
+        return [Path(env_single).expanduser()]
+    return [path for path in (DEFAULT_MANIFEST, DEFAULT_VIDEO_MANIFEST) if path.is_file()]
+
+
 @dataclass(frozen=True)
 class RegisteredWorkflow:
     workflow_id: str
@@ -90,47 +101,93 @@ class RegisteredWorkflow:
     connector_version: str
     manifest_digest: str
     aliases: tuple[str, ...] = ()
+    patterns: tuple[str, ...] = ()
+    negative_patterns: tuple[str, ...] = ()
+
+
+def _validate_patterns(values: Any, field: str) -> tuple[str, ...]:
+    if values is None:
+        return ()
+    if isinstance(values, str):
+        values = (values,)
+    if not isinstance(values, (list, tuple)) or len(values) > 32:
+        raise ValueError(f"manifest {field} must be a list of up to 32 regex strings")
+    out: list[str] = []
+    for value in values:
+        text = str(value)
+        if not text or len(text) > 300:
+            raise ValueError(f"manifest {field} pattern empty or too long")
+        try:
+            re.compile(text)
+        except re.error as exc:
+            raise ValueError(f"invalid {field} regex: {exc}") from exc
+        out.append(text)
+    return tuple(out)
 
 
 class WorkflowCatalog:
-    def __init__(self, manifest_path: Path | str | None = None):
-        path = Path(manifest_path or os.environ.get("WORKBENCH_ACTION_MANIFEST") or DEFAULT_MANIFEST)
-        self.manifest_path = path
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        if raw.get("schema_version") != 1:
-            raise ValueError("unsupported manifest schema_version")
-        self.workflow_key = str(raw.get("workflow_id") or "")
-        self.connector_version = str(raw.get("connector_version") or "")
-        if not self.workflow_key or not self.connector_version:
-            raise ValueError("manifest missing workflow_id or connector_version")
-        self.manifest_digest = _canonical_hash(raw)
+    def __init__(
+        self,
+        manifest_path: Path | str | None = None,
+        manifest_paths: list[Path | str] | tuple[Path | str, ...] | None = None,
+    ):
+        if manifest_path is not None:
+            paths = [Path(manifest_path)]
+        elif manifest_paths is not None:
+            paths = [Path(p) for p in manifest_paths]
+        else:
+            paths = default_manifest_paths()
+        if not paths:
+            raise ValueError("no manifest paths configured")
+        self.manifest_paths = paths
+        self.manifest_path = paths[0]
         workflows: dict[str, RegisteredWorkflow] = {}
-        for item in raw.get("workflows", []):
-            workflow_id = str(item["id"])
-            risk_value = int(item["risk"])
-            if risk_value < 0 or risk_value > 4:
-                raise ValueError("workflow risk out of range")
-            manifest_aliases = item.get("aliases") or ()
-            if isinstance(manifest_aliases, str):
-                manifest_aliases = (manifest_aliases,)
-            aliases = tuple(dict.fromkeys(
-                str(alias).strip()
-                for alias in (*manifest_aliases, *WORKFLOW_ALIASES.get(workflow_id, ()))
-                if str(alias).strip()
-            ))
-            workflows[workflow_id] = RegisteredWorkflow(
-                workflow_id=workflow_id,
-                title=str(item["title"]),
-                risk=RiskLevel(risk_value),
-                entry=str(item.get("entry", "")),
-                workflow_input=dict(item.get("input", {})),
-                workflow_key=self.workflow_key,
-                connector_version=self.connector_version,
-                manifest_digest=self.manifest_digest,
-                aliases=aliases,
-            )
+        first_meta: tuple[str, str, str] | None = None
+        for path in paths:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if raw.get("schema_version") != 1:
+                raise ValueError("unsupported manifest schema_version")
+            pack_key = str(raw.get("workflow_id") or "")
+            pack_version = str(raw.get("connector_version") or "")
+            if not pack_key or not pack_version:
+                raise ValueError("manifest missing workflow_id or connector_version")
+            pack_digest = _canonical_hash(raw)
+            if first_meta is None:
+                first_meta = (pack_key, pack_version, pack_digest)
+            for item in raw.get("workflows", []):
+                workflow_id = str(item["id"])
+                if workflow_id in workflows:
+                    raise ValueError(f"duplicate workflow id across manifests: {workflow_id}")
+                risk_value = int(item["risk"])
+                if risk_value < 0 or risk_value > 4:
+                    raise ValueError("workflow risk out of range")
+                manifest_aliases = item.get("aliases") or ()
+                if isinstance(manifest_aliases, str):
+                    manifest_aliases = (manifest_aliases,)
+                aliases = tuple(dict.fromkeys(
+                    str(alias).strip()
+                    for alias in (*manifest_aliases, *WORKFLOW_ALIASES.get(workflow_id, ()))
+                    if str(alias).strip()
+                ))
+                workflows[workflow_id] = RegisteredWorkflow(
+                    workflow_id=workflow_id,
+                    title=str(item["title"]),
+                    risk=RiskLevel(risk_value),
+                    entry=str(item.get("entry", "")),
+                    workflow_input=dict(item.get("input", {})),
+                    workflow_key=pack_key,
+                    connector_version=pack_version,
+                    manifest_digest=pack_digest,
+                    aliases=aliases,
+                    patterns=_validate_patterns(item.get("patterns"), "patterns"),
+                    negative_patterns=_validate_patterns(
+                        item.get("negative_patterns"), "negative_patterns"
+                    ),
+                )
         if not workflows:
             raise ValueError("manifest has no workflows")
+        assert first_meta is not None
+        self.workflow_key, self.connector_version, self.manifest_digest = first_meta
         self.workflows = workflows
 
     def get(self, workflow_id: str) -> RegisteredWorkflow | None:
@@ -174,12 +231,61 @@ def _derived_terms(workflow: RegisteredWorkflow) -> tuple[str, ...]:
     return tuple(dict.fromkeys(terms))
 
 
+_DIGIT_CN_FORMS = {
+    "0": ("0", "零", "〇"),
+    "1": ("1", "一"),
+    "2": ("2", "二", "两"),
+    "3": ("3", "三"),
+    "4": ("4", "四"),
+    "5": ("5", "五"),
+    "6": ("6", "六"),
+    "7": ("7", "七"),
+    "8": ("8", "八"),
+    "9": ("9", "九"),
+}
+_NUM_CN_WORDS = {
+    1: "一", 2: "二", 3: "三", 4: "四", 5: "五",
+    6: "六", 7: "七", 8: "八", 9: "九", 10: "十",
+}
+_SPOKEN_ID_CACHE: dict[str, re.Pattern[str]] = {}
+
+
+def _workflow_id_pattern(workflow_id: str) -> re.Pattern[str]:
+    cached = _SPOKEN_ID_CACHE.get(workflow_id)
+    if cached is not None:
+        return cached
+    lowered = workflow_id.lower()
+    m = re.fullmatch(r"([A-Za-z]+)(\d{1,3})", workflow_id)
+    variants: set[str] = {lowered}
+    if m:
+        letters = m.group(1).lower()
+        raw_digits = m.group(2)
+        num = int(raw_digits)
+        variants.add(f"{letters}{num}")
+        per_digit = [_DIGIT_CN_FORMS[ch] for ch in raw_digits]
+        import itertools
+
+        for combo in itertools.product(*per_digit):
+            variants.add(letters + "".join(combo))
+            if "零" in combo:
+                variants.add(letters + "".join(combo).replace("零", "〇"))
+        if num in _NUM_CN_WORDS:
+            variants.add(f"{letters}{_NUM_CN_WORDS[num]}")
+        if num == 2:
+            variants.add(f"{letters}两")
+    ordered = sorted((v for v in variants if len(v) >= 2), key=lambda s: (-len(s), s))
+    body = "|".join(re.escape(v) for v in ordered)
+    pattern = re.compile(rf"(?<![a-z0-9])(?:{body})(?![a-z0-9])")
+    _SPOKEN_ID_CACHE[workflow_id] = pattern
+    return pattern
+
+
 def match_workflow(text: str, catalog: WorkflowCatalog) -> MatchResult:
     normalized = _normalize_text(text or "")
     scores: dict[str, int] = {}
     for workflow_id, workflow in catalog.workflows.items():
         score = 0
-        if re.search(rf"(?<![a-z0-9]){re.escape(workflow_id.lower())}(?![a-z0-9])", normalized):
+        if _workflow_id_pattern(workflow_id).search(normalized):
             score += 10
         title = _normalize_text(workflow.title)
         if len(title) >= 2 and title in normalized:
@@ -193,6 +299,10 @@ def match_workflow(text: str, catalog: WorkflowCatalog) -> MatchResult:
                 continue
             if len(term) >= 2 and term in normalized:
                 score += 2 if len(term) >= 4 else 1
+        if workflow.patterns:
+            negated = any(re.search(p, normalized) for p in workflow.negative_patterns)
+            if not negated and any(re.search(p, normalized) for p in workflow.patterns):
+                score += 5
         if score:
             scores[workflow_id] = score
     if not scores:
@@ -249,6 +359,7 @@ class VoiceWorkflowService:
         self,
         *,
         manifest_path: Path | str | None = None,
+        manifest_paths: list[Path | str] | tuple[Path | str, ...] | None = None,
         ledger_path: Path | str | None = None,
         pending_dir: Path | str | None = None,
         mismatch_path: Path | str | None = None,
@@ -257,7 +368,7 @@ class VoiceWorkflowService:
         proposal_ttl_s: float = DEFAULT_PROPOSAL_TTL_S,
         ledger_max_bytes: int | None = None,
     ):
-        self.catalog = WorkflowCatalog(manifest_path)
+        self.catalog = WorkflowCatalog(manifest_path, manifest_paths=manifest_paths)
         self.ledger_path = Path(ledger_path or default_voice_ledger_path()).expanduser()
         self.ledger_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
@@ -400,6 +511,34 @@ class VoiceWorkflowService:
                 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", stored_input[date_key])
             ):
                 return None
+        if workflow.workflow_key == "video-v1":
+            for text_key in ("prompt", "text"):
+                if text_key in stored_input and (
+                    not isinstance(stored_input[text_key], str)
+                    or not stored_input[text_key].strip()
+                    or len(stored_input[text_key]) > 2000
+                ):
+                    return None
+            if "duration_s" in stored_input and (
+                isinstance(stored_input["duration_s"], bool)
+                or not isinstance(stored_input["duration_s"], int)
+                or not 2 <= stored_input["duration_s"] <= 7
+            ):
+                return None
+            if "ratio" in stored_input and stored_input["ratio"] not in ("16:9", "9:16", "1:1"):
+                return None
+            if "quality" in stored_input and stored_input["quality"] not in ("quick", "balanced"):
+                return None
+            if "voice" in stored_input and stored_input["voice"] not in (
+                "ryan", "aiden", "serena", "vivian", "uncle_fu",
+                "dylan", "eric", "ono_anna", "sohee",
+            ):
+                return None
+            if "style" in stored_input and stored_input["style"] not in (
+                "natural", "warm", "excited", "deadpan",
+                "dramatic", "whisper", "sad", "angry",
+            ):
+                return None
         expected_hash = _canonical_hash({
             "workflow_key": workflow.workflow_key,
             "workflow_id": workflow.workflow_id,
@@ -508,27 +647,55 @@ class VoiceWorkflowService:
             )
         return pending.summary(expires_in_s=remaining)
 
-    def prepare(self, text: str, draft_id: str | None = None) -> dict[str, Any]:
-        if not isinstance(text, str) or not text.strip():
-            return {"status": "error", "code": "invalid_transcript"}
-        if len(text) > 16_000:
-            return {"status": "error", "code": "invalid_transcript"}
-        normalized_text = text.strip()
-        match = match_workflow(normalized_text, self.catalog)
-        if match.status != "matched":
-            self._log_mismatch(
-                status=match.status,
-                candidates=list(match.candidates),
-                text=normalized_text,
-                draft_id=draft_id,
-            )
-            return {
-                "status": match.status,
-                "candidates": list(match.candidates),
-                "boundary": VOICE_WORKFLOW_BOUNDARY,
-            }
-        assert match.workflow_id is not None
-        workflow = self.catalog.workflows[match.workflow_id]
+    def prepare(
+        self,
+        text: str,
+        draft_id: str | None = None,
+        workflow_id: str | None = None,
+    ) -> dict[str, Any]:
+        if workflow_id is not None:
+            if not isinstance(workflow_id, str) or not workflow_id.strip():
+                return {"status": "error", "code": "unknown_workflow_id"}
+            explicit_id = workflow_id.strip()
+            workflow = self.catalog.get(explicit_id)
+            if workflow is None:
+                self._log_mismatch(
+                    status="no_match", candidates=[], text=str(text or ""), draft_id=draft_id
+                )
+                return {
+                    "status": "error",
+                    "code": "unknown_workflow_id",
+                    "workflow_id": explicit_id,
+                    "boundary": VOICE_WORKFLOW_BOUNDARY,
+                }
+            if text is not None and not isinstance(text, str):
+                return {"status": "error", "code": "invalid_transcript"}
+            normalized_text = (text or "").strip()
+            if len(normalized_text) > 16_000:
+                return {"status": "error", "code": "invalid_transcript"}
+            match_status = "explicit_workflow_id"
+        else:
+            if not isinstance(text, str) or not text.strip():
+                return {"status": "error", "code": "invalid_transcript"}
+            if len(text) > 16_000:
+                return {"status": "error", "code": "invalid_transcript"}
+            normalized_text = text.strip()
+            match = match_workflow(normalized_text, self.catalog)
+            if match.status != "matched":
+                self._log_mismatch(
+                    status=match.status,
+                    candidates=list(match.candidates),
+                    text=normalized_text,
+                    draft_id=draft_id,
+                )
+                return {
+                    "status": match.status,
+                    "candidates": list(match.candidates),
+                    "boundary": VOICE_WORKFLOW_BOUNDARY,
+                }
+            assert match.workflow_id is not None
+            workflow = self.catalog.workflows[match.workflow_id]
+            match_status = "matched"
         if workflow.risk >= RiskLevel.R3:
             return {
                 "status": "manual_takeover" if workflow.risk == RiskLevel.R3 else "forbidden",
@@ -577,7 +744,7 @@ class VoiceWorkflowService:
         self.ledger.append(run_id, "voice_draft_received", {
             "voice_draft_id": draft_id,
             "voice_text_sha256": voice_text_sha256,
-            "match_status": "matched",
+            "match_status": match_status,
         })
         self.ledger.append(run_id, "voice_workflow_proposed", {
             "workflow_id": workflow.workflow_id,
@@ -726,6 +893,10 @@ class VoiceWorkflowService:
                     "workflow_id": workflow.workflow_id,
                     "input_hash": pending.input_hash,
                 }
+            if self._executor is None:
+                from . import video_executor as _ve
+
+                self._executor = _ve.MultiPackExecutor()
             if self._executor is None:
                 return {
                     "status": "error",

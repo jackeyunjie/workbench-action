@@ -16,7 +16,7 @@ ERROR_MESSAGES: dict[str, str] = {
     "ERR_WORKFLOW_GRANT": "该 R2 工作流需要与当前方案精确绑定的有效授权；当前未执行。",
     "ERR_FORBIDDEN": "该风险级别（R3/R4）禁止自动执行；请人工处理。",
     "ERR_READBACK_FAILED": "执行已返回，但独立回读未通过，已按失败记录且不会重试。",
-    "ERR_VOICE_EXECUTOR_UNAVAILABLE": "本地执行器不可用（本地 Hermass 未连接或配置被拒绝）；未执行。",
+    "ERR_VOICE_EXECUTOR_UNAVAILABLE": "本地执行器不可用（本地 Hermass 或 Phosphene 未连接或配置被拒绝）；未执行。",
     "ERR_VOICE_WORKFLOW_UNAVAILABLE": "语音工作流服务暂不可用；未执行。",
     "bridge_unavailable": "本地语音桥未运行；请先运行 workbench-voice start。",
     "timeout": "在等待时间内没有收到语音草稿；未执行任何动作。",
@@ -28,13 +28,23 @@ ERROR_MESSAGES: dict[str, str] = {
     "pending_unavailable": "读取待确认方案失败；未签发任何授权。",
     "mismatches_unavailable": "读取误匹配样本失败。",
     "approve_unavailable": "授权命令暂不可用；未签发任何授权。",
+    "unknown_workflow_id": "指定的工作流编号未在已签名/已注册清单中；未执行任何动作。",
+    "cancelled": "已取消或未确认，未执行任何动作。",
+    "ERR_VIDEO_NON_LOOPBACK": "本地视频后端地址必须是 loopback（127.0.0.1/localhost）；已拒绝非本机目标。",
+    "ERR_VIDEO_PHOSPHENE_UNREACHABLE": "本地 Phosphene 服务不可达或响应异常；请确认 Phosphene 已打开且面板就绪。",
+    "ERR_VIDEO_PHOSPHENE_REJECTED": "Phosphene 拒绝了本次生成请求（参数、许可或队列限制）；未重复提交。",
+    "ERR_VIDEO_RENDER_FAILED": "本地视频生成任务失败或被停止/取消；已保留 job_id 供核查，不自动重试。",
+    "ERR_VIDEO_SPEECH_FAILED": "本地配音生成失败；未生成有效配音文件，不自动重试。",
+    "ERR_VIDEO_TIMEOUT": "本地视频/配音生成超时；已提交任务保留 job_id 供事后核查，未重复提交。",
+    "ERR_VIDEO_INVALID_INPUT": "视频工作流参数不合法或超出允许范围；未执行。",
+    "ERR_VIDEO_TOOL_MISSING": "本机缺少 ffmpeg/ffprobe 或调用失败；无法完成合成与独立回读。",
 }
 
 _RISK_TEXT = {
     "R0": "无副作用，可直接执行。",
     "R1": "只读低风险，无需额外授权。",
-    "R2": "只读研究类操作，但会在本地 Hermass 生成编译/回测/报告记录；确认后签发与本次方案精确绑定的短期授权。",
-    "R3": "高风险操作，首版禁止自动执行，只能人工接管。",
+    "R2": "会在本机执行计算并生成记录或产物（如回测记录、视频或配音文件）；确认后签发与本次方案精确绑定的短期授权。",
+    "R3": "高风险操作（如对外发布），首版禁止自动执行，只能人工接管。",
     "R4": "安全限制或未授权数据，始终拒绝。",
 }
 
@@ -61,6 +71,8 @@ def attach_message(result: Mapping[str, Any]) -> dict[str, Any]:
         out["message"] = ERROR_MESSAGES["ERR_FORBIDDEN"]
     elif status == "forbidden" and "message" not in out:
         out["message"] = ERROR_MESSAGES["ERR_FORBIDDEN"]
+    elif status == "cancelled" and "message" not in out:
+        out["message"] = ERROR_MESSAGES["cancelled"]
     return out
 
 

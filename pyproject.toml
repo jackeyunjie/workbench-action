@@ -12,6 +12,7 @@ dependencies = [
 [project.scripts]
 workbench-voice = "workbench_action.voice.cli:main"
 workbench-voice-mcp = "workbench_action.voice.mcp_server:main"
+workbench-meeting = "workbench_action.meeting.cli:main"
 
 [dependency-groups]
 dev = [
