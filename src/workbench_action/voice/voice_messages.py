@@ -49,6 +49,20 @@ ERROR_MESSAGES: dict[str, str] = {
     "ERR_PLAN_STEP_UNAVAILABLE": "多步计划中某一步的待执行方案已失效或被消费；未继续执行，请重新准备整个计划。",
     "ERR_VOICE_PLAN_UNAVAILABLE": "多步计划服务暂不可用；未执行。",
     "ERR_PARAM_OVERRIDE_UNKNOWN": "计划内参数覆盖包含未声明字段；未生成方案。",
+    "ERR_MEETING_AUDIO_INVALID": "会议音频路径为空、文件不存在或格式不支持；未导入。",
+    "ERR_MEETING_INVALID_MEETING_ID": "指定的会议 ID 格式不合法或已被占用；未导入。",
+    "ERR_MEETING_NON_LOOPBACK_LLM": "语音会议摘要只允许本机回环（loopback）模型，防止会议内容外发；已拒绝。",
+    "ERR_MEETING_ID_REQUIRED": "缺少会议 ID（meeting_id）；请指定 mtg-… 或在多步计划中承接前一步。",
+    "ERR_MEETING_NOT_FOUND": "未在本地私有会议库找到该会议；未操作。",
+    "ERR_MEETING_NOT_READY": "该会议尚未完成转写或转写失败；请先完成转写/重试。",
+    "ERR_MEETING_REVIEW_SERVER_FAILED": "本地审核确认网页服务未能启动；未写入 AISI，请查看本地私有日志（已脱敏）。",
+    "ERR_MEETING_UNSUPPORTED_ENTRY": "会议工作流入口未在注册包中支持；未执行。",
+    "ERR_AISI_DB_NOT_FOUND": "指定的 AISI 数据库文件不存在；未启动审核页写入目标。",
+    "ERR_PLAN_PREVIEW_UNAVAILABLE": "上游离线摘要当前无法预览（未转写完成或使用非确定性模型），已取消多步计划，绝不执行时再拿未确认文案顶替。",
+    "ERR_PLAN_PREVIEW_DRIFT": "上游离线摘要实际产出与确认前预览哈希不一致（数据在确认后发生变化），已立即中止，未让下游使用未确认文案。",
+    "ERR_PLAN_ID_INVALID": "多步计划 ID 格式不合法。",
+    "ERR_PLAN_CANCELLED_BY_USER": "已按你的停机指令停止后续步骤（已完成步骤保留记录）。",
+    "ERR_VOICE_SELF_DISCARD": "已按你的语音撤销（如“重来/算了”）丢弃这句草稿，未执行任何动作。",
 }
 
 _RISK_TEXT = {

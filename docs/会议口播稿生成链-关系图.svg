@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1240" viewBox="0 0 1900 1240">
+<rect width="1900" height="1240" fill="#F4F7FB"/>
+<text x="70" y="78" font-family="Hiragino Sans GB, sans-serif" font-size="42" font-weight="700" fill="#14213D">M5 · 会议口播稿生成到短视频的预览绑定链</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="23" fill="#4B5B74">把「统计腔摘要」升级为通顺口播稿，且确认时看到的稿子就是配音/成片实际念的稿子</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="345" y1="340" x2="560" y2="410" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="340" x2="950" y2="410" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="340" x2="1340" y2="410" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="610" y1="595" x2="340" y2="670" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="595" x2="950" y2="670" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1290" y1="595" x2="1560" y2="670" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="610" y1="802" x2="680" y2="802" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1220" y1="802" x2="1290" y2="802" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="340" y1="935" x2="520" y2="1010" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="935" x2="950" y2="1010" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1560" y1="935" x2="1380" y2="1010" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="622" y="778" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">放行</text>
+<text x="1226" y="778" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#1D4ED8">复用</text>
+<rect x="70" y="165" width="550" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="175" rx="6" fill="#1D4ED8"/>
+<text x="100" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">输入 · 已转写 ready 的会议</text>
+<text x="100" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">私有 MeetingStore 内真实 MOSS 转写分段</text>
+<text x="100" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">只读读取 segments 与 speaker_names</text>
+<text x="100" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">不要求预先写 AISI，不猜说话人姓名</text>
+<rect x="675" y="165" width="550" height="175" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="675" y="165" width="12" height="175" rx="6" fill="#0F766E"/>
+<text x="705" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M05 · 纯函数口播稿生成器（R2）</text>
+<text x="705" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">build_speech_script 纯本地纯函数、无 LLM</text>
+<text x="705" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">四段式：开场点题→结论→风险→行动期限</text>
+<text x="705" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">过滤「不急着拍板」与自报家门/统计腔</text>
+<rect x="1280" y="165" width="550" height="175" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="1280" y="165" width="12" height="175" rx="6" fill="#6D28D9"/>
+<text x="1310" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">确认前预览绑定 plan_preview</text>
+<text x="1310" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">把预算出的口播稿全文填入 V03/V04 text</text>
+<text x="1310" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">锁定 text 与 input_hash（所见即所得）</text>
+<text x="1310" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">默认 260 字内，可说「控制在 150 字」</text>
+<rect x="240" y="410" width="1420" height="185" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="240" y="410" width="12" height="185" rx="6" fill="#6D28D9"/>
+<text x="270" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">一张确认总卡 · 用户只确认一次</text>
+<text x="270" y="492" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">第 1 步 M05 口播稿预览 → 第 2 步 V03 配音（同一文案）→ 第 3 步 V04 复用 V03 WAV（speech_run_id）</text>
+<text x="270" y="528" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">不可预览（如改走 LLM 或未转写）却引用口播稿 → ERR_PLAN_PREVIEW_UNAVAILABLE 拒绝</text>
+<text x="270" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">账本只记口播稿 SHA-256，不记口播稿正文；口播稿正文只存 0600 私有 script_file</text>
+<rect x="70" y="670" width="540" height="265" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="670" width="12" height="265" rx="6" fill="#0F766E"/>
+<text x="100" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M05 执行后 · 哈希防漂移闸</text>
+<text x="100" y="752" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">detail.text_sha256 对比预算 text_sha256</text>
+<text x="100" y="788" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">确认后会议分段被改动 → 哈希不符</text>
+<text x="100" y="824" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">立即中止：ERR_PLAN_PREVIEW_DRIFT</text>
+<text x="100" y="860" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">后续 V03/V04 一步不跑、不烧 TTS</text>
+<rect x="680" y="670" width="540" height="265" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="680" y="670" width="12" height="265" rx="6" fill="#1D4ED8"/>
+<text x="710" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">V03 · 本地配音一次（R2）</text>
+<text x="710" y="752" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Qwen3-TTS 预设音色朗读口播稿</text>
+<text x="710" y="788" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">只合成这一次（同一 job_id）</text>
+<text x="710" y="824" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">生成 0600 WAV 并 ffprobe 回读</text>
+<rect x="1290" y="670" width="540" height="265" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="1290" y="670" width="12" height="265" rx="6" fill="#1D4ED8"/>
+<text x="1320" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">V04 · 复用配音出字幕成片（R2）</text>
+<text x="1320" y="752" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">speech_run_id 直接用上一步 WAV 不重复 TTS</text>
+<text x="1320" y="788" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">字幕底框安全区锚定 + 避孤括号/孤字</text>
+<text x="1320" y="824" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">-framerate 30 + trim + -t 音画帧级对齐</text>
+<text x="1320" y="860" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">ffprobe 独立回读后访达定位产物</text>
+<rect x="70" y="1010" width="1720" height="170" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1010" width="12" height="170" rx="6" fill="#9A6700"/>
+<text x="100" y="1054" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">2026-12-23 M5 本机真实验收与边界</text>
+<text x="100" y="1092" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">真实 MOSS 转写 + M05 113 字口播稿预览 → V03/V04 出片：全链 14.812s，三重哈希一致、同一 TTS job、音画 21.51s=21.51s</text>
+<text x="100" y="1128" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">全量 443 passed, 1 skipped；默认 catalog 20 个工作流（新增 M05）；未 commit/push，写入 AISI 仍走人工审核页</text>
+</svg>

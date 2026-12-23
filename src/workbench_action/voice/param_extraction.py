@@ -12,6 +12,7 @@ import calendar
 import re
 import unicodedata
 from datetime import date
+from pathlib import Path
 from typing import Any, Mapping
 
 from .workflow_router import RegisteredWorkflow
@@ -502,10 +503,124 @@ def _extract_video_params(workflow: RegisteredWorkflow, text: str) -> dict[str, 
     return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
 
 
+_AUDIO_EXTS = r"(?:wav|m4a|mp3|mp4|mov|caf|flac|ogg|aiff|m4v)"
+
+
+def _extract_meeting_params(workflow: RegisteredWorkflow, text: str) -> dict[str, Any]:
+    raw = (text or "").strip()
+    workflow_input = dict(workflow.workflow_input)
+    parsed: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    wid = workflow.workflow_id
+
+    if wid == "M01":
+        default_query = str(workflow_input.get("query") or "")
+        query, source = default_query, "manifest_default"
+        m_q = re.match(
+            r"^\s*(?:请|帮我|麻烦)?\s*(?:查询一下|查一下|查找一下|搜索一下|查一下|查询|查找|搜索|搜一下|搜|找一下|找找|找)\s*(.+)$",
+            raw,
+        )
+        if m_q:
+            body = m_q.group(1).strip(" 的了")
+            for suf in ("相关的会议", "相关会议", "的会议记录", "的会议", "会议记录", "会议", "私董会"):
+                if body.endswith(suf) and len(body) > len(suf):
+                    body = body[: -len(suf)].rstrip(" 的了")
+                    break
+            if body and body not in ("相关", "历史", "最近"):
+                query, source = body, "voice"
+        status = str(workflow_input.get("status") or "")
+        status_src = "manifest_default"
+        if "失败" in raw:
+            status, status_src = "failed", "voice"
+        elif "已就绪" in raw or "转写完成的" in raw:
+            status, status_src = "ready", "voice"
+        workflow_input.update({"query": query, "status": status})
+        parsed.append(_field(("query", "会议关键词"), query, source, query or "全部会议（无关键词）"))
+        parsed.append(_field(("status", "状态过滤"), status, status_src, status or "不限状态"))
+        parsed.append(_field(("limit", "最多返回条数"), workflow_input.get("limit", 10), "manifest_default"))
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    if wid == "M02":
+        audio_path = str(workflow_input.get("audio_path") or "")
+        source = "manifest_default"
+        cand = ""
+        quoted = re.search(r"[“\"「]([^”\"」]+)[”\"」]", raw)
+        if quoted and ("/" in quoted.group(1) or re.search(rf"\.{_AUDIO_EXTS}$", quoted.group(1), flags=re.I)):
+            cand = quoted.group(1).strip()
+        if not cand:
+            m_abs = re.search(rf"(?:~|/)[^\s，。；：“”\"'（）()]+\.{_AUDIO_EXTS}\b", raw, flags=re.I)
+            if m_abs:
+                cand = m_abs.group(0)
+        expanded_from_word = False
+        if not cand:
+            m_dir = re.search(
+                rf"(桌面(?:上)?|下载文件夹|下载目录|Downloads|Desktop)(?:里|中|的)?\s*([^，。；、\s“”\"']+\.{_AUDIO_EXTS})",
+                raw, flags=re.I,
+            )
+            if m_dir:
+                base = Path.home() / ("Desktop" if "桌面" in m_dir.group(1) else "Downloads")
+                cand = str(base / m_dir.group(2))
+                expanded_from_word = True
+        if cand:
+            audio_path = str(Path(cand).expanduser())
+            source = "voice"
+            if expanded_from_word:
+                warnings.append(f"已按语音中的目录词展开为完整路径 {audio_path}，请核对确认卡片中的 audio_path 路径。")
+        workflow_input["audio_path"] = audio_path
+        parsed.append(_field(("audio_path", "音频/视频文件路径"), audio_path, source, audio_path or "（未指定，执行将拒绝）"))
+        title = str(workflow_input.get("title") or "")
+        m_title = re.search(r"标题(?:是|为)\s*[“\"「]?([^”\"」，。；]+)[”\"」]?", raw)
+        if m_title and m_title.group(1).strip():
+            title = m_title.group(1).strip()
+            workflow_input["title"] = title
+            parsed.append(_field(("title", "会议标题"), title, "voice"))
+        else:
+            parsed.append(_field(("title", "会议标题"), title, "manifest_default", title or "默认取音频文件名"))
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    if wid == "M05":
+        mid = str(workflow_input.get("meeting_id") or "")
+        source = "manifest_default"
+        m_id = re.search(r"mtg-[0-9a-fA-F]{12}\b", raw)
+        if m_id:
+            mid, source = m_id.group(0).lower(), "voice"
+        mc = int(workflow_input.get("max_chars") or 260)
+        mc_source = "manifest_default"
+        m_len = re.search(r"(\d{2,3})\s*字", raw)
+        if m_len:
+            mc = max(80, min(800, int(m_len.group(1))))
+            mc_source = "voice"
+        workflow_input.update({"meeting_id": mid, "max_chars": mc})
+        parsed.append(_field(("meeting_id", "会议 ID"), mid, source, mid or "（未指定；多步可继承）"))
+        parsed.append(_field(("max_chars", "口播稿字数上限"), mc, mc_source, f"{mc} 字以内"))
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    if wid in ("M03", "M04"):
+        mid = str(workflow_input.get("meeting_id") or "")
+        source = "manifest_default"
+        m_id = re.search(r"mtg-[0-9a-fA-F]{12}\b", raw)
+        if m_id:
+            mid, source = m_id.group(0).lower(), "voice"
+        workflow_input["meeting_id"] = mid
+        parsed.append(_field(("meeting_id", "会议 ID"), mid, source, mid or "（未指定；单步需给 mtg-…，多步可继承）"))
+        if wid == "M03":
+            llm_url = str(workflow_input.get("llm_url") or "")
+            parsed.append(_field(("llm_url", "摘要模型地址（仅本机回环）"), llm_url, "manifest_default", llm_url or "默认离线规则摘要"))
+        else:
+            ob = workflow_input.get("open_browser", True) is not False
+            workflow_input["open_browser"] = ob
+            parsed.append(_field(("open_browser", "自动打开默认浏览器"), ob, "manifest_default", "是（打开本地审核页，仍需人工勾选确认）" if ob else "否（只启动本地服务）"))
+        return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+    return {"input": workflow_input, "parsed_params": parsed, "warnings": warnings}
+
+
 def extract_workflow_params(workflow: RegisteredWorkflow, text: str) -> dict[str, Any]:
     """Return effective input plus display-ready parsed parameter fields."""
     if workflow.workflow_key == "video-v1":
         return _extract_video_params(workflow, text)
+    if workflow.workflow_key == "meeting-v1":
+        return _extract_meeting_params(workflow, text)
     normalized = _normalize(text)
     workflow_input = dict(workflow.workflow_input)
     parsed: list[dict[str, Any]] = []

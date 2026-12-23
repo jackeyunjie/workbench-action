@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1380" viewBox="0 0 1900 1380">
+<rect width="1900" height="1380" fill="#F4F7FB"/>
+<text x="70" y="78" font-family="Hiragino Sans GB, sans-serif" font-size="42" font-weight="700" fill="#14213D">M4 · 纯函数预览预绑定与防漂移哈希闸关系图</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="23" fill="#4B5B74">把「确认即承诺」从参数级推进到数据内容级：确认时看到的摘要文案，就是配音/成片实际消费的文案</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="340" y1="340" x2="500" y2="410" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="340" x2="950" y2="410" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="610" y1="595" x2="340" y2="670" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="595" x2="950" y2="670" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1290" y1="595" x2="1560" y2="670" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="610" y1="802" x2="680" y2="802" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1220" y1="802" x2="1290" y2="802" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="340" y1="935" x2="490" y2="1010" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1560" y1="935" x2="1410" y2="1010" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="490" y1="1210" x2="490" y2="1280" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="1210" x2="1410" y2="1280" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="622" y="778" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#1D4ED8">确认</text>
+<text x="1233" y="778" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#BE123C">漂移</text>
+<rect x="70" y="165" width="540" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="175" rx="6" fill="#1D4ED8"/>
+<text x="100" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">前提 · 可精确预算的纯函数步骤</text>
+<text x="100" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">仅限已转写 ready 会议的 M03 离线摘要</text>
+<text x="100" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">build_deterministic_summary 无时钟无随机</text>
+<text x="100" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">LLM 摘要或未转写上游一律不可预算</text>
+<rect x="680" y="165" width="540" height="175" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="680" y="165" width="12" height="175" rx="6" fill="#0F766E"/>
+<text x="710" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">确认前 · 预览预算与文案冻结</text>
+<text x="710" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">prepare 阶段只读预算 summary_text 全文</text>
+<text x="710" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">下游说「这段摘要」→ 填入 text 与哈希</text>
+<text x="710" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">来源标 plan_preview，卡片原样展示文案</text>
+<rect x="1290" y="165" width="540" height="175" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="1290" y="165" width="12" height="175" rx="6" fill="#BE123C"/>
+<text x="1320" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">不可预算却要求引用 → 直接拒绝</text>
+<text x="1320" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">如 M02 新会议尚未转写却指代「这段摘要」</text>
+<text x="1320" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">或前序用了非确定性 LLM 摘要</text>
+<text x="1320" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">返回 ERR_PLAN_PREVIEW_UNAVAILABLE 清理</text>
+<rect x="240" y="410" width="1420" height="185" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="240" y="410" width="12" height="185" rx="6" fill="#6D28D9"/>
+<text x="270" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">一张确认总卡 · 所见文案即所得文案</text>
+<text x="270" y="492" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">确认卡展示第 1 步预览摘要全文，第 2 步 V03 text = 该摘要，第 3 步 V04 继承同一 text 与 speech_run_id</text>
+<text x="270" y="528" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">下游 run_id、input_hash 与整链 plan_hash 在确认前全部冻结（不是运行时偷换哈希）</text>
+<text x="270" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">账本 voice_plan_proposed 只记 preview_sha256s 哈希列表，不记录预览摘要正文</text>
+<rect x="70" y="670" width="540" height="265" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="670" width="12" height="265" rx="6" fill="#1D4ED8"/>
+<text x="100" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">执行前 · 单步常规授权照常走</text>
+<text x="100" y="752" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">approve_plan 确认整份计划</text>
+<text x="100" y="788" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">各步 R2 Grant 临执行前签发</text>
+<text x="100" y="824" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">绑定精确 run_id 与 input_hash</text>
+<text x="100" y="860" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">用户不确认则计划保持未授权</text>
+<rect x="680" y="670" width="540" height="265" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="680" y="670" width="12" height="265" rx="6" fill="#0F766E"/>
+<text x="710" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M03 执行后 · 防漂移哈希闸</text>
+<text x="710" y="752" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">比较实际 detail.summary_text_sha256</text>
+<text x="710" y="788" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">与确认前 preview 哈希逐一比对</text>
+<text x="710" y="824" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">一致才放行后续 V03 / V04</text>
+<text x="710" y="860" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">不一致 → ERR_PLAN_PREVIEW_DRIFT</text>
+<rect x="1290" y="670" width="540" height="265" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="1290" y="670" width="12" height="265" rx="6" fill="#BE123C"/>
+<text x="1320" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">漂移时 · 中止并保护算力与一致性</text>
+<text x="1320" y="752" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">M03 不被计入可信完成步骤</text>
+<text x="1320" y="788" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">后续 V03/V04 绝不拿新文案去配音</text>
+<text x="1320" y="824" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">后续步骤自动取消待确认项</text>
+<text x="1320" y="860" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">账本记 voice_plan_preview_drift</text>
+<rect x="70" y="1010" width="840" height="200" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="1010" width="12" height="200" rx="6" fill="#0F766E"/>
+<text x="100" y="1054" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">长计划实时进度与 plan-status</text>
+<text x="100" y="1092" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步 running/completed/failed/skipped 与耗时实时 0600 落盘</text>
+<text x="100" y="1128" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">workbench-voice plan-status [--plan-id] [--json] 只读查询</text>
+<text x="100" y="1164" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">严格不返回任何计划或步骤 confirm_token</text>
+<rect x="990" y="1010" width="840" height="200" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="990" y="1010" width="12" height="200" rx="6" fill="#6D28D9"/>
+<text x="1020" y="1054" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">顺手修掉的两个真实 V04 长文案缺陷</text>
+<text x="1020" y="1092" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">长配音超采：-framerate 30 + trim + -t，音画差 0.5s 收紧到 0.2s 容差</text>
+<text x="1020" y="1128" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">字幕排版：底部安全区锚定 + 字号自适应不截字 + 悬挂标点避孤括号</text>
+<rect x="70" y="1280" width="1720" height="90" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1280" width="12" height="90" rx="6" fill="#9A6700"/>
+<text x="100" y="1334" font-family="Hiragino Sans GB, sans-serif" font-size="23" font-weight="700" fill="#14213D">2026-12-23 真实实测：M03→V03→V04 预览哈希=配音哈希=成片哈希，TTS 1 次 job，全链 13.572s，全量 436 passed, 1 skipped</text>
+</svg>

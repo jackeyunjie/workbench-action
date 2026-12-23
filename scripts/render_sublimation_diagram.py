@@ -60,19 +60,19 @@ BOXES = [
         "R3/R4 整单拒绝（绝不混入发布/支付/删除）；歧义不建计划并清理已建的临时待确认项",
         "状态机 pending → approved → executing → completed / aborted（单次消费 + 排他锁文件）",
     ]),
-    (70, 670, 540, 265, "确认入口 · Kimi 或终端", BLUE, BLUE_BG, [
+    (70, 670, 540, 265, "确认入口 · Kimi / 终端 / 本地 F8", BLUE, BLUE_BG, [
         "Kimi：一张多步 confirmation 卡片",
-        "MCP：approve_voice_plan →",
-        "  execute_voice_plan（共 3 个新工具）",
-        "CLI：plan-prepare / plan-approve",
-        "  / plan-execute（共 3 个子命令）",
-        "未确认执行返回 awaiting_grant",
+        "MCP：approve_voice_plan → execute",
+        "CLI：run-plan 一句话确认一次连续跑",
+        "或 plan-prepare / approve / execute",
+        "本地 daemon：一次原生弹窗确认整链",
+        "未确认执行返回 awaiting_confirmation",
     ]),
-    (680, 670, 540, 265, "复用原单步硬化内核", TEAL, TEAL_BG, [
-        "每步临执行前签发该步 R2 Grant",
-        "默认授权窗口 900s（前步长渲染不拖累）",
-        "调用原 service.execute 与 PolicyEngine",
-        "单次 confirm_token + 证据账本",
+    (680, 670, 540, 265, "复用原单步内核 + 产物接力", TEAL, TEAL_BG, [
+        "每步临执行前签发该步 R2 Grant（900s）",
+        "V03→V04 自动绑定 speech_run_id 接力配音",
+        "复用前校验：WAV 哈希+文案+音色一致",
+        "一致就直接用同一 WAV，不重复合成 TTS",
         "每步独立 readback.verified 强校验",
     ]),
     (1290, 670, 540, 265, "失败即停与如实回执", ROSE, ROSE_BG, [
@@ -95,9 +95,9 @@ BOXES = [
         "点「关闭本地审核服务」→ 后端停服且 CLI 自退",
     ]),
     (70, 1285, 1720, 170, "2026-12-23 真实端到端实测与边界", GOLD, GOLD_BG, [
-        "V03 配音 → V04 口播成片真实连续执行：33.962s，两步 ffprobe 回读 verified，字幕文案继承一致，重放被拒",
-        "review-web 真实浏览器提交到隔离副本：AISI 会议 id=10 写入 4 发言/1 行动/1 候选并生成官方纪要；生产库零改动",
-        "全量测试 401 passed, 1 skipped；缓做通用自由点屏与实时音视频模型直连（重启信号见路线图 3.6）",
+        "本地产物接力 run-plan 实测：9.699s 完成 V03→V04，TTS 仅合成 1 次，成片直接用前步 WAV（未复用参考 33.962s）",
+        "本地 F8 daemon 也支持一次原生弹窗确认整份计划（默认取消；多步拒绝绝不退化成只跑第 1 步），进同一串行队列",
+        "全量测试 420 passed, 1 skipped；缓做通用自由点屏与实时音视频模型直连（重启信号见路线图 3.6）",
     ]),
 ]
 

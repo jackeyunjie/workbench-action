@@ -206,9 +206,14 @@ class MeetingStore:
         aisi_meeting_id: int | None = None,
         source_kind: str = "import",
         ffmpeg_bin: str | None = None,
+        meeting_id: str | None = None,
     ) -> dict[str, Any]:
         title_s = (title or "").strip() or "未命名会议"
-        mid = f"mtg-{secrets.token_hex(6)}"
+        mid = meeting_id.strip() if isinstance(meeting_id, str) and meeting_id.strip() else f"mtg-{secrets.token_hex(6)}"
+        if not re.fullmatch(r"mtg-[0-9a-f]{12}", mid):
+            raise ValueError("invalid meeting_id format (expected mtg-<12 hex>)")
+        if self.get_meeting(mid) is not None:
+            raise ValueError("meeting_id already exists")
         wav_path = self.root_dir / "audio" / f"{mid}.wav"
         info = to_wav_16k_mono(audio_path, wav_path, ffmpeg_bin=ffmpeg_bin)
         now = time.time()

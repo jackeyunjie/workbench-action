@@ -246,6 +246,37 @@ uv run workbench-meeting review-web --meeting mtg-xxxxxxxxxxxx
 - 服务**只绑定 `127.0.0.1`**，启动时生成随机 `session_token`（所有 GET/POST 都校验）；严格校验 `Host` 头防 DNS 重绑定；限制请求体最大 2MB；所有响应带 `Cache-Control: no-store`、`X-Content-Type-Options: nosniff`；HTML 纯内联无外部 CDN。
 - 刷新 GET 页面会重新加载初始审核单（`confirmed` 默认全不勾、`human_reviewed` 默认 false）；只有提交失败的错误页会带回当次表单输入，方便改完再交。
 
+### 5.10 语音直接驱动会议：工作流包 `meeting-v1`（M01–M05，2026-12-23 新增）
+
+会议能力已注册为语音内核的第三个可插拔工作流包 `workflows/meeting/v1/manifest.json`（默认 catalog 自动同时加载 Hermass `H01–H10`、视频 `V01–V05`、会议 `M01–M05`，共 **19 个工作流**）。编号支持阿拉伯/中文口语读法（`M01`、`M零一`、`M二`、`m零四`）。Kimi Code 的 `voice-input` 技能与本地 `workbench-voice` 共用同一组 `prepare / approve / execute` 与 `plan.py` 多步计划内核。
+
+| 编号 | 名称与风险 | 你可以怎么说（示例） | 核心输入参数 | 独立回读与硬边界 |
+|---|---|---|---|---|
+| `M01` | 搜索历史会议（**R1** 只读） | 「查一下渠道成本相关的会议」「有哪些会议」 | `query`、`status`、`limit`（默认 10） | 新开只读 sqlite 连接逐条核对标题/状态，并核对每条确为关键词真实命中；返回 `count` 与 `results` |
+| `M02` | 导入会议录音并转写（**R2**） | 「导入会议录音，路径是…」「把桌面上的私董会录音.m4a 转写」 | `audio_path`、`title`、`meeting_id`（计划模式自动预生成 `mtg-…`） | 调本地 MOSS 转写入私有库；新开只读连接核对 `status=ready`、分段行数与磁盘 WAV SHA-256 一致；失败保留原 WAV 可用 `retry` |
+| `M03` | 生成会议摘要（**R2**） | 「生成会议摘要」「给 mtg-… 提炼会议结论」 | `meeting_id`、`llm_url`、`llm_model` | 默认离线确定性引用摘要；**`llm_url` 强制 loopback**，非本机地址报 `ERR_MEETING_NON_LOOPBACK_LLM` 拒绝防止会议内容外发。只写私有库 `items`，不写 AISI。摘要正文存 0600 私有文件（`detail.summary_file`），`detail` 与账本只记 `summary_text_sha256` 哈希不落正文 |
+| `M04` | 打开会议审核确认网页（**R2**） | 「打开会议审核确认网页」 | `meeting_id`、`aisi_db`、`open_browser`（默认 true）、`timeout_s`（默认 1800） | 用 `subprocess.Popen`（`start_new_session=True`）拉起独立 `review-web` 子进程并自动用默认浏览器打开；新开 HTTP GET 回读页面 200 且含审核表单；同一会议已有存活审核服务则复用同 PID |
+
+| `M05` | 生成会议口播稿（**R2**，纯函数离线） | 「生成会议口播稿」「把会议结论提炼成口播稿，控制在 150 字」 | `meeting_id`、`max_chars`（默认 260） | 纯函数四段式（开场点题→结论→风险→行动期限），过滤「不急着拍板」与纯问候自报家门，不用 LLM；正文写 0600 私有文件（`detail.script_file`），磁盘重读 SHA-256 独立回读，账本只记哈希 |
+
+> **做短视频口播优先用 `M05` 而不是 `M03` 摘要**：`M03` 是「发言概览：共 N 段、约 X 字」的统计报表口径，适合留档核对；`M05` 是通顺口语短稿，直接拿来配音就是正常的人话节奏。
+
+多步链式用法（推荐，一张总卡确认一次）：
+
+> 语音说：「导入会议录音（路径…）；然后生成会议摘要；最后打开会议审核确认网页」——或在终端执行：
+> `uv run workbench-voice run-plan "导入会议录音，路径是…；然后生成会议摘要；最后打开会议审核确认网页"`
+
+- 计划准备阶段：M02 会先预生成唯一 `meeting_id`（如 `mtg-xxxxxxxxxxxx`）写进自己的 `input`；后续 M03、M04 若没显式说别的 `mtg-…` 就自动继承该 `meeting_id`（`bindings` 显示「会议继承自第 1 步」），全部在**确认前**冻结进各自 `input_hash`。
+- `run-plan` 或 `daemon` 本地一次确认后按顺序跑完：转写 → 摘要 → **你的默认浏览器自动弹出这张会议的审核页**，你核对后勾选双闸提交才会写 AISI。
+- **token 隐私隔离**：带 `token=` 的完整审核 URL 只写入私有 `0600` 会话记录文件（返回在 `detail.review_url_file`），`detail` 与证据账本 `evidence.jsonl` **只记录不含 token 的 `review_base_url`**；启动失败异常消息也会用正则把 `token=` 替换为 `[REDACTED]`。
+- **诚实隐私口径**：`M01` 为了让你直接在对话里看到搜索结果，`detail.results` 包含命中的会议标题与状态，而 `service` 会把 `detail` 记入本地 `0600` 证据账本 `evidence.jsonl`（原始语音草稿本身只记 `voice_text_sha256` 不落原文）。会议标题与台账都属于本地私有数据，不会外发。
+- **程序参数精调**：多步计划 `prepare_plan` 支持 `step_param_overrides=[{...}, {}, ...]`（长度须等于步数），显式传入的覆盖值优先于继承绑定，并从 `bindings` 移除被覆盖项避免误标「继承」。
+
+**本机真实端到端验收（2026-12-23）**：
+- 用 36.16s 合成双音色私董会样本，以真实 MOSS 模型跑 `M02 → M03 → M04` 计划（M04 目标库指向生产库的临时副本）：整链 **3.789s** 完成，三步独立回读全 `verified=true`，M02 分出 `S01/S02` 共 5 段，M03 生成引用候选，M04 `browser_open_ok=true` 自动在默认浏览器打开审核页（服务 30 分钟超时自退，或页面按钮即关），证据账本确认不含 token 与 `token=` 字样。
+- 同库 `M01` 语音「查一下渠道成本相关的会议」解析出关键词「渠道成本」，**4ms** 命中 1 条且独立回读 `verified=true`。
+- 全流程后生产 `aisi_board.db` SHA-256 未变、`aisi-board` 仓库 `git status` 干净；MOSS 临时服务随 M02 结束自动关闭无残留。
+
 ## 6. 私董会四步使用流程（推荐照着走一遍）
 
 ```bash

@@ -309,15 +309,14 @@ def cmd_review_web(args: argparse.Namespace) -> int:
         _print_json({"status": "error", "code": "meeting_not_found", "message": str(exc)})
         return 1
     srv.start()
-    _print_json({
+    print(json.dumps({
         "status": "serving",
         "url": srv.url,
         "meeting_id": args.meeting,
         "target_aisi_db": str(aisi_db),
         "pid": os.getpid(),
         "max_lifetime_s": float(args.timeout_s),
-    })
-    sys.stdout.flush()
+    }, ensure_ascii=False), flush=True)
     if not args.no_open:
         import webbrowser
 
@@ -329,8 +328,7 @@ def cmd_review_web(args: argparse.Namespace) -> int:
         pass
     finally:
         srv.stop()
-    _print_json({"status": "stopped", "meeting_id": args.meeting})
-    sys.stdout.flush()
+    print(json.dumps({"status": "stopped", "meeting_id": args.meeting}, ensure_ascii=False), flush=True)
     return 0
 
 

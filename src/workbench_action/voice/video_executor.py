@@ -732,47 +732,82 @@ class VideoWorkflowExecutor:
                     continue
         return ImageFont.load_default(size=size)
 
+    def _overlay_layout(self, width: int, height: int, text: str) -> dict[str, Any]:
+        from PIL import Image, ImageDraw
+
+        probe = Image.new("RGBA", (8, 8))
+        draw = ImageDraw.Draw(probe)
+        pad_x = int(width * 0.05)
+        box_w = int(width * 0.92)
+        box_x = max(8, (width - box_w) // 2)
+        max_text_w = box_w - pad_x * 2
+        no_start = set("）】》」』”，。、：；！？,.!?;:")
+
+        size = max(28, int(width * 0.052))
+        top_safe = int(height * 0.24)
+        bottom_safe = int(height * 0.92)
+        while True:
+            font = self._render_font(size)
+            lines: list[str] = []
+            for paragraph in (text or "").splitlines() or [text]:
+                current = ""
+                para_lines: list[str] = []
+                for ch in paragraph:
+                    if not ch.strip() and not current:
+                        continue
+                    trial = current + ch
+                    if current and draw.textlength(trial, font=font) > max_text_w and ch not in no_start:
+                        para_lines.append(current.rstrip())
+                        current = ch.lstrip() if ch == " " else ch
+                    else:
+                        current = trial
+                if current.strip():
+                    para_lines.append(current.strip())
+                for k in range(1, len(para_lines)):
+                    while len(para_lines[k]) < 3 and len(para_lines[k - 1]) >= 6:
+                        ch_move = para_lines[k - 1][-1]
+                        if not ch_move.strip() or ch_move in no_start:
+                            break
+                        para_lines[k - 1] = para_lines[k - 1][:-1]
+                        para_lines[k] = ch_move + para_lines[k]
+                lines.extend(p for p in para_lines if p)
+            if not lines:
+                lines = ["（空文案）"]
+            line_h = int(size * 1.38)
+            pad_y = int(size * 0.65)
+            box_h = pad_y * 2 + line_h * len(lines)
+            box_y = bottom_safe - box_h
+            fits_w = all(draw.textlength(ln, font=font) <= box_w - max(8, pad_x // 2) for ln in lines)
+            if (box_y >= top_safe and fits_w) or size <= 20:
+                break
+            size -= 2
+        box_y = max(12, box_y)
+        return {
+            "size": size, "font": font, "lines": lines, "line_h": line_h, "pad_y": pad_y,
+            "box_x": box_x, "box_y": box_y, "box_w": box_w, "box_h": box_h,
+        }
+
     def _render_overlay_png(self, path: Path, width: int, height: int, text: str) -> None:
         from PIL import Image, ImageDraw
 
+        lay = self._overlay_layout(width, height, text)
         image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
         badge_font = self._render_font(max(20, int(width * 0.03)))
-        body_font = self._render_font(max(32, int(width * 0.062)))
-        max_text_w = int(width * 0.86)
-        pad_x = int(width * 0.05)
-        box_w = max_text_w + pad_x * 2
-        box_x = (width - box_w) // 2
-
-        lines: list[str] = []
-        for paragraph in text.splitlines() or [text]:
-            current = ""
-            for ch in paragraph:
-                trial = current + ch
-                if current and draw.textlength(trial, font=body_font) > max_text_w:
-                    lines.append(current)
-                    current = ch
-                else:
-                    current = trial
-            if current:
-                lines.append(current)
-        lines = lines[:10]
-
-        line_h = int(body_font.size * 1.45)
-        box_h = line_h * max(1, len(lines)) + int(pad_x * 1.2)
-        box_y = int(height * 0.56)
+        body_font = lay["font"]
+        box_x, box_y, box_w, box_h = lay["box_x"], lay["box_y"], lay["box_w"], lay["box_h"]
         draw.rounded_rectangle(
             (box_x, box_y, box_x + box_w, box_y + box_h),
             radius=28,
             fill=(10, 14, 24, 205),
         )
         badge = "Workbench Voice · 本地口播"
-        draw.text((box_x + pad_x, int(height * 0.16)), badge, font=badge_font, fill=(148, 210, 255, 235))
-        y = box_y + int(pad_x * 0.6)
-        for line in lines:
+        draw.text((box_x + int(width * 0.05), int(height * 0.16)), badge, font=badge_font, fill=(148, 210, 255, 235))
+        y = box_y + lay["pad_y"]
+        for line in lay["lines"]:
             line_w = draw.textlength(line, font=body_font)
             draw.text(((width - line_w) / 2, y), line, font=body_font, fill=(255, 255, 255, 255))
-            y += line_h
+            y += lay["line_h"]
 
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix="overlay-", suffix=".png")
         os.close(fd)
@@ -782,6 +817,41 @@ class VideoWorkflowExecutor:
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
+
+    def _reuse_speech_from_run_id(
+        self, speech_run_id: str, text: str, voice: str, style: str
+    ) -> dict[str, Any]:
+        wav_path = self.artifact_dir / f"{speech_run_id}.wav"
+        sidecar_path = self.artifact_dir / f"{speech_run_id}.speech.json"
+        if not wav_path.is_file() or not sidecar_path.is_file():
+            raise VideoWorkflowError("ERR_VIDEO_SPEECH_REF_INVALID", "referenced speech output or sidecar missing")
+        try:
+            sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise VideoWorkflowError("ERR_VIDEO_SPEECH_REF_INVALID", "sidecar unreadable") from exc
+        if not isinstance(sidecar, dict):
+            raise VideoWorkflowError("ERR_VIDEO_SPEECH_REF_INVALID", "sidecar not object")
+        if (
+            sidecar.get("run_id") != speech_run_id
+            or not sidecar.get("artifact_path")
+            or Path(str(sidecar["artifact_path"])).resolve() != wav_path.resolve()
+            or _sha256_text(str(sidecar.get("text") or "")) != _sha256_text(text)
+            or sidecar.get("voice") != voice
+            or sidecar.get("style") != style
+            or _sha256_file(wav_path) != sidecar.get("artifact_sha256")
+        ):
+            raise VideoWorkflowError("ERR_VIDEO_SPEECH_REF_INVALID", "speech reference hash/text/voice mismatch")
+        probe = self._probe(wav_path)
+        if not self._speech_readback_ok(probe, None):
+            raise VideoWorkflowError("ERR_VIDEO_SPEECH_REF_INVALID", "referenced wav ffprobe failed")
+        return {
+            "path": wav_path,
+            "probe": probe,
+            "job_id": sidecar.get("phosphene_job_id"),
+            "reused": True,
+            "reused_from_run_id": speech_run_id,
+            "verified": True,
+        }
 
     def _wf_v04(self, workflow: RegisteredWorkflow, run_id: str, input_hash: str) -> Mapping[str, Any]:
         inputs = workflow.workflow_input
@@ -798,7 +868,14 @@ class VideoWorkflowExecutor:
         ):
             raise VideoWorkflowError("ERR_VIDEO_INVALID_INPUT")
 
-        speech = self._ensure_speech(run_id, text, voice, style)
+        speech_run_id = inputs.get("speech_run_id") or ""
+        if speech_run_id:
+            if not isinstance(speech_run_id, str):
+                raise VideoWorkflowError("ERR_VIDEO_INVALID_INPUT", "speech_run_id must be string")
+            self._validate_run_id(speech_run_id)
+            speech = self._reuse_speech_from_run_id(speech_run_id, text, voice, style)
+        else:
+            speech = self._ensure_speech(run_id, text, voice, style)
         if not speech.get("verified"):
             return {
                 "detail": {"reason": "narration_readback_failed"},
@@ -813,16 +890,18 @@ class VideoWorkflowExecutor:
         self._render_overlay_png(overlay_path, width, height, text)
 
         tmp_mp4 = final_path.with_name(f".{final_path.stem}.{os.getpid()}.tmp.mp4")
+        dur_str = f"{audio_duration:.3f}"
         cmd = [
             self.ffmpeg_bin, "-y", "-v", "error",
             "-f", "lavfi", "-i", f"color=c=0x141824:s={width}x{height}:r=30",
             "-i", str(wav_path),
-            "-loop", "1", "-i", str(overlay_path),
-            "-filter_complex", "[0:v][2:v]overlay=0:0:format=auto[v]",
+            "-loop", "1", "-framerate", "30", "-i", str(overlay_path),
+            "-filter_complex",
+            f"[0:v][2:v]overlay=0:0:format=auto,trim=duration={dur_str},setpts=PTS-STARTPTS,fps=30[v]",
             "-map", "[v]", "-map", "1:a",
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20",
             "-c:a", "aac", "-b:a", "128k",
-            "-shortest", "-movflags", "+faststart",
+            "-t", dur_str, "-movflags", "+faststart",
             str(tmp_mp4),
         ]
         try:
@@ -839,7 +918,7 @@ class VideoWorkflowExecutor:
             overlay_path.unlink(missing_ok=True)
 
         probe = self._probe(final_path) if ok else {"ok": False}
-        duration_ok = bool(probe.get("ok")) and abs(float(probe["duration_s"]) - audio_duration) <= 0.5
+        duration_ok = bool(probe.get("ok")) and abs(float(probe["duration_s"]) - audio_duration) <= 0.2
         verified = bool(
             probe.get("ok")
             and probe.get("has_video")
@@ -853,6 +932,7 @@ class VideoWorkflowExecutor:
             "artifact_path": str(final_path),
             "narration_wav_path": str(wav_path),
             "phosphene_job_id": speech.get("job_id"),
+            "reused_speech_from_run_id": speech.get("reused_from_run_id") or "",
             "text_sha256": _sha256_text(text),
             "voice": voice,
             "style": style,
@@ -899,10 +979,12 @@ class MultiPackExecutor:
         hermass_executor: Callable | None = None,
         video_executor: Callable | None = None,
         video_executor_kwargs: Mapping[str, Any] | None = None,
+        meeting_executor: Callable | None = None,
     ):
         self._hermass_executor = hermass_executor
         self._video_executor = video_executor
         self._video_executor_kwargs = dict(video_executor_kwargs or {})
+        self._meeting_executor = meeting_executor
 
     def _hermass(self) -> Callable:
         if self._hermass_executor is None:
@@ -916,9 +998,18 @@ class MultiPackExecutor:
             self._video_executor = VideoWorkflowExecutor(**self._video_executor_kwargs)
         return self._video_executor
 
+    def _meeting(self) -> Callable:
+        if self._meeting_executor is None:
+            from ..meeting.voice_executor import MeetingWorkflowExecutor
+
+            self._meeting_executor = MeetingWorkflowExecutor()
+        return self._meeting_executor
+
     def __call__(self, workflow: RegisteredWorkflow, run_id: str, input_hash: str) -> Mapping[str, Any]:
         if workflow.workflow_key == "hermass-v1":
             return self._hermass()(workflow, run_id, input_hash)
         if workflow.workflow_key == "video-v1":
             return self._video()(workflow, run_id, input_hash)
+        if workflow.workflow_key == "meeting-v1":
+            return self._meeting()(workflow, run_id, input_hash)
         raise HermassUnsupportedError("unsupported_workflow_pack")

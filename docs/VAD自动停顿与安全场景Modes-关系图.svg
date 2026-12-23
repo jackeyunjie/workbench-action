@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1420" viewBox="0 0 1900 1420">
+<rect width="1900" height="1420" fill="#F4F7FB"/>
+<text x="70" y="76" font-family="Hiragino Sans GB, sans-serif" font-size="42" font-weight="700" fill="#14213D">VAD 自动停顿断句与安全场景 Modes 关系图</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="21" fill="#4B5B74">免按第二次 F8 · Esc 随时取消本轮 · 按 App 场景整理文案 · 本地 LLM 可选润色 + 数字/标识符防漂移闸（R2/R3 边界不变）</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="620" y1="268" x2="675" y2="268" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1225" y1="268" x2="1280" y2="268" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="345" y1="370" x2="345" y2="475" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="370" x2="950" y2="475" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="370" x2="1555" y2="475" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="490" y1="685" x2="490" y2="790" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="685" x2="1410" y2="790" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="918" x2="990" y2="918" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="490" y1="1045" x2="490" y2="1140" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="1045" x2="1410" y2="1140" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="500" y="718" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">草稿</text>
+<text x="924" y="888" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">润色</text>
+<rect x="70" y="165" width="550" height="205" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="205" rx="6" fill="#1D4ED8"/>
+<text x="100" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">① 按一次 F8 开始（两种模式通用）</text>
+<text x="100" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">日常听写：目标写入当前光标输入框</text>
+<text x="100" y="276" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">指挥命令：目标把草稿发到本地语音桥</text>
+<text x="100" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">VAD 默认开启，菜单栏可开关并持久化</text>
+<rect x="675" y="165" width="550" height="205" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="675" y="165" width="12" height="205" rx="6" fill="#0F766E"/>
+<text x="705" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">② 实时能量 VAD 状态机（纯本地）</text>
+<text x="705" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">RMS dBFS + 慢升快降底噪估计</text>
+<text x="705" y="276" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">门限 max(-45dB, 底噪+10dB)，两路 tap 共用</text>
+<text x="705" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">说话满 0.25s 进入语音态，防咳嗽误触发</text>
+<text x="705" y="334" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">说话中 0.4s 换气（&lt;1.2s）绝不误截断</text>
+<rect x="1280" y="165" width="550" height="205" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="1280" y="165" width="12" height="205" rx="6" fill="#BE123C"/>
+<text x="1310" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">③ 自动收尾与随时取消出口</text>
+<text x="1310" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">说完停顿 ≥1.2s（可调）→ 自动收尾</text>
+<text x="1310" y="276" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">单轮最长 120s 保护自动收尾</text>
+<text x="1310" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">前导 20s 未开口 → 取消并提示当前输入源</text>
+<text x="1310" y="334" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">录音期临时注册 Esc：按下立即取消本轮</text>
+<rect x="140" y="475" width="1620" height="210" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="140" y="475" width="12" height="210" rx="6" fill="#1D4ED8"/>
+<text x="170" y="519" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">④ 复用原有收尾分流（不重写转写、不改安全边界）</text>
+<text x="170" y="557" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">日常听写：原有转写与菜单栏状态 → 自动粘贴到当前光标（绝不自动按回车提交）</text>
+<text x="170" y="586" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">指挥命令：转写文本 + 前台 bundle_id 一起 publish 到 Unix socket（只发桥、不粘贴）</text>
+<text x="170" y="615" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Kimi listen_for_voice：text 走清理与命令匹配；附带 scene 预览（绝不静默替换命令）</text>
+<text x="170" y="644" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">执行链不变：prepare → 用户确认卡 → R2 精确 Grant → 执行 → 独立回读 → 脱敏账本</text>
+<rect x="70" y="790" width="840" height="255" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="790" width="12" height="255" rx="6" fill="#0F766E"/>
+<text x="100" y="834" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">⑤ 安全场景 Modes（默认纯规则、零外发）</text>
+<text x="100" y="872" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">六种内置：raw / dictation / message / code / email / prompt</text>
+<text x="100" y="901" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">按 bundle_id 自动路由（可用 modes.json 自定义覆盖）</text>
+<text x="100" y="930" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">message：去句首嗯/那个填充、单行去句号（指代「那个」保留）</text>
+<text x="100" y="959" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">code：snake/camel/kebab 词组、下划线、点 py、热词大小写</text>
+<text x="100" y="988" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">命令链只给 scene 参考预览；整理文案走 workbench-voice scene</text>
+<rect x="990" y="790" width="840" height="255" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="990" y="790" width="12" height="255" rx="6" fill="#6D28D9"/>
+<text x="1020" y="834" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">⑥ 可选本地 LLM 润色（默认关 + 防漂移硬闸）</text>
+<text x="1020" y="872" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">仅限 127.0.0.1 / localhost / ::1（非本地 URL 连接前拒绝）</text>
+<text x="1020" y="901" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Ollama 原生 /api/chat（think:false）或 OpenAI 兼容 /v1</text>
+<text x="1020" y="930" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">硬闸：数字/百分比/中文量词/星期、英文标识符 Counter 完全一致</text>
+<text x="1020" y="959" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">禁止解释前缀、think 泄漏、代码围栏，长度比 0.5–1.8 倍</text>
+<text x="1020" y="988" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">超时/报错/篡改 → 立即回退纯规则版并标 fallback=true</text>
+<rect x="70" y="1140" width="1760" height="200" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1140" width="12" height="200" rx="6" fill="#9A6700"/>
+<text x="100" y="1184" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">⑦ 2026-12-24 本机真实验收证据（全部实测通过）</text>
+<text x="100" y="1222" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">真实 Swift 二进制 VAD→Hex→隔离桥：0.35s 换气未截断，5.632s 自动停，识别「把方案再核对一遍，然后检查止损比例。」一字不差，剪贴板零改动</text>
+<text x="100" y="1251" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">防漂移矩阵 16/16 恶意篡改全拦截回退、合规对照放行；真实本地 qwen3:8b 三条全放行（热态 0.726s / 0.788s），临时服务零残留</text>
+<text x="100" y="1280" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">伴侣用稳定证书 SnapFlow Local CodeSign 重签：DR 固定证书根，辅助功能 true、麦克风 authorized（未需重授权）；全量 470 passed, 1 skipped</text>
+</svg>

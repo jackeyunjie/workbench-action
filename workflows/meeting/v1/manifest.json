@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "workflow_id": "meeting-v1",
+  "connector_version": "0.1.0",
+  "description": "AISI meeting voice workflow pack M01-M05: transcript search, local MOSS ingest, cited summary, offline speech-script drafting and browser review-web launch. Never writes AISI ledger directly.",
+  "signing": {
+    "algorithm": "HMAC-SHA256",
+    "key_env": "WORKBENCH_ACTION_SIGNING_KEY",
+    "canonicalization": "json sort_keys compact utf-8"
+  },
+  "workflows": [
+    {
+      "id": "M01",
+      "title": "搜索历史会议",
+      "risk": 1,
+      "entry": "MEETING_SEARCH",
+      "input": {
+        "query": "",
+        "status": "",
+        "limit": 10
+      },
+      "expected_evidence": {
+        "independent_ro_readback": true
+      },
+      "aliases": [
+        "搜索会议",
+        "查找会议",
+        "会议搜索",
+        "历史会议",
+        "会议列表",
+        "有哪些会议",
+        "列出会议",
+        "搜一下会议",
+        "会议检索",
+        "search meetings"
+      ],
+      "patterns": [
+        "(?:查|搜索|查找|检索|找).{1,20}(?:会议|私董会)",
+        "(?:有哪些会议|会议列表|历史会议|列出会议)"
+      ],
+      "negative_patterns": [
+        "审核网页",
+        "审核确认",
+        "导入会议",
+        "转写会议",
+        "生成会议摘要"
+      ]
+    },
+    {
+      "id": "M02",
+      "title": "导入会议录音并转写",
+      "risk": 2,
+      "entry": "MEETING_INGEST",
+      "input": {
+        "audio_path": "",
+        "title": "",
+        "meeting_id": ""
+      },
+      "expected_evidence": {
+        "status_ready": true,
+        "wav_sha256_matches": true
+      },
+      "aliases": [
+        "会议录音转写",
+        "转写会议录音",
+        "会议转写",
+        "转写会议",
+        "导入会议录音",
+        "导入音频转写",
+        "说话人分离",
+        "导入录音",
+        "meeting ingest"
+      ],
+      "patterns": [
+        "(?:导入|转写).{0,16}(?:录音|音频)",
+        "(?:录音|音频).{0,8}转写",
+        "说话人分离"
+      ],
+      "negative_patterns": [
+        "审核网页",
+        "审核确认网页",
+        "搜索历史会议"
+      ]
+    },
+    {
+      "id": "M03",
+      "title": "生成会议摘要",
+      "risk": 2,
+      "entry": "MEETING_SUMMARIZE",
+      "input": {
+        "meeting_id": "",
+        "llm_url": "",
+        "llm_model": ""
+      },
+      "expected_evidence": {
+        "cited_items_in_private_store": true,
+        "aisi_untouched": true
+      },
+      "aliases": [
+        "会议摘要",
+        "总结会议",
+        "提炼会议结论",
+        "提取会议行动项",
+        "生成会议纪要候选",
+        "写会议摘要",
+        "summarize meeting"
+      ],
+      "patterns": [
+        "(?:会议摘要|总结会议|提炼会议|会议行动项|会议纪要候选)"
+      ],
+      "negative_patterns": [
+        "审核网页",
+        "审核确认网页",
+        "口播稿",
+        "口播文案",
+        "讲稿"
+      ]
+    },
+    {
+      "id": "M04",
+      "title": "打开会议审核确认网页",
+      "risk": 2,
+      "entry": "MEETING_OPEN_REVIEW",
+      "input": {
+        "meeting_id": "",
+        "aisi_db": "",
+        "open_browser": true,
+        "timeout_s": 1800
+      },
+      "expected_evidence": {
+        "loopback_review_page_200": true,
+        "human_double_gate_untouched": true
+      },
+      "aliases": [
+        "打开审核网页",
+        "审核确认网页",
+        "会议审核网页",
+        "打开会议审核",
+        "审核确认台",
+        "会议审核台",
+        "打开审核确认台",
+        "打开会议审核台",
+        "open review page"
+      ],
+      "patterns": [
+        "(?:审核确认网页|审核确认台|打开审核|会议审核网页|审核网页|会议审核台)"
+      ],
+      "negative_patterns": []
+    },
+    {
+      "id": "M05",
+      "title": "生成会议口播稿",
+      "risk": 2,
+      "entry": "MEETING_SPEECH_SCRIPT",
+      "input": {
+        "meeting_id": "",
+        "max_chars": 260
+      },
+      "expected_evidence": {
+        "script_file_0600_sha256_match": true,
+        "no_llm_used": true
+      },
+      "aliases": [
+        "口播稿",
+        "会议口播稿",
+        "口播文案",
+        "生成口播稿",
+        "写口播稿",
+        "会议讲稿",
+        "提炼口播稿"
+      ],
+      "patterns": [
+        "(?:口播稿|口播文案|会议讲稿)"
+      ],
+      "negative_patterns": [
+        "口播成片",
+        "字幕成片",
+        "做成视频"
+      ]
+    }
+  ]
+}

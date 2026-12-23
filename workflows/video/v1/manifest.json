@@ -105,7 +105,8 @@
         "text": "一句话说清楚你的产品价值，剩下的交给本地工作台。",
         "voice": "serena",
         "style": "natural",
-        "ratio": "9:16"
+        "ratio": "9:16",
+        "speech_run_id": ""
       },
       "expected_evidence": {
         "ffprobe_verified": true,

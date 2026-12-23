@@ -30,3 +30,10 @@
 - 新增测试 13 条（`test_voice_plan.py` 8 条、`test_review_web.py` 3 条、自动发现 1 条、真实 stdio 多步双回测 1 条）；全量 `401 passed, 1 skipped`（另含并行工作新增的 13 条决策投影测试）。
 - 真实 V03→V04 端到端：33.962s 连续完成、双 `ffprobe` 回读通过、重放 `ERR_PLAN_CONSUMED`。
 - 真实 `review-web` CLI + Kimi 内置浏览器点选：隔离副本 AISI 会议 id=10 成功入账并生成官方纪要、双闸拒绝实测、浏览器关闭服务自退实测；生产库 SHA-256 零变化。
+
+## 5. M2.1 产物接力与本地一次确认（2026-12-23 晚）
+
+- 输出寻址事实：V03 `_ensure_speech` 落盘为 `<artifact_dir>/<run_id>.wav` 并写 `<run_id>.speech.json`（含 `run_id`/`text`/`voice`/`style`/`artifact_path`/`artifact_sha256`/`phosphene_job_id`）。`run_id` 在计划 prepare 阶段生成后即确定，因此后序 V04 的引用路径在确认前可精确绑定进 `input_hash`，无需运行时偷改输入。
+- V04 参数 `speech_run_id`（默认 `""` 不改变单步行为）：非空时先 `_validate_run_id`（`_SAFE_RUN_ID` 拒绝一切路径分隔符），再由 `_reuse_speech_from_run_id` 校验 sidecar 字段、路径 resolve 一致、WAV SHA-256 与 sidecar 一致、`_sha256_text(sidecar.text) == _sha256_text(text)`、`voice`/`style` 一致，并跑 `_probe` + `_speech_readback_ok`；任一失败抛 `VideoWorkflowError("ERR_VIDEO_SPEECH_REF_INVALID")`（参数格式非法为 `ERR_VIDEO_INVALID_INPUT`）。`detail` 返回 `reused_speech_from_run_id`。
+- `plan.py` 自动绑定：后序为 V04 时取最近的前序 V03，要求文案 `planned_text`（含已继承文案）与 `prev_text` 完全一致，且若后序显式指定了 `voice`/`style`（`parsed_params` source 以 `voice` 开头）则必须与 V03 相同；未显式指定则将 V03 的 `voice`/`style` 一并放入 `overrides`，保证执行期三重一致性校验天然满足。绑定写入 `overrides["speech_run_id"]` 与中文 `bindings` 标签（确认卡片 `summary_lines` 展示全部 bindings）。
+- 本地入口：`local_runner.run_plan_command` 复用与 `run_text_command` 相同的确认语义（`confirmed` / `confirm_fn` / TTY `y`）；确认后 `_execute_plan_after_confirmation` 依次调 `approve_plan` 与 `execute_plan`。`VoiceCommandDaemon` 新增 `auto_plan=True`（环境变量 `WORKBENCH_VOICE_AUTO_PLAN=0` 可关）：`split_plan_clauses` 段数 ≥2 时走 `prepare_plan`；`needs_confirmation` 时把 plan dict 交给 `_confirm_fn`（原生 `macos_dialog_confirm` 直接读 `confirmation.title/action` 与 `param_warnings`，按钮默认「取消」，代码无需改动）；确认后与非多步共用同一 `_submit_job`（单 worker ThreadPoolExecutor），保证单步与多步任务严格串行不交叉；非 `needs_confirmation` 的多步识别结果一律整链返回并系统通知，**绝不回退单步执行第 1 段**。完成后只 reveal 最后一个非空 `artifact_path`（最终产物）。CLI 新增 `workbench-voice run-plan`（支持 `--workflows`、`--yes`、`--json`、`--stdin`）。

@@ -36,6 +36,12 @@ _PLAN_ID_RE = re.compile(r"^plan-[0-9a-f]{16}$")
 _ANAPHORA_RE = re.compile(
     r"这个文案|这段文案|该文案|同一文案|刚才的文案|上面的文案|这段文字|这段口播|该段文案|用刚才|用上面|照刚才"
 )
+_SUMMARY_ANAPHORA_RE = re.compile(
+    r"这个摘要|这段摘要|该摘要|这份摘要|刚才的摘要|上面的摘要|这段结论|刚才的总结|这段总结|摘要配音|摘要成片"
+)
+_SCRIPT_ANAPHORA_RE = re.compile(
+    r"这个口播稿|这段口播稿|该口播稿|这份口播稿|刚才的口播稿|口播稿配音|口播稿成片|这段讲稿|讲稿配音|刚才的稿子"
+)
 _SEQ_WORDS = (
     "然后再帮我",
     "然后再做",
@@ -126,8 +132,14 @@ def split_plan_clauses(text: str) -> list[str]:
 
 
 class VoicePlanService:
-    def __init__(self, service: VoiceWorkflowService, plan_dir: Path | str | None = None):
+    def __init__(
+        self,
+        service: VoiceWorkflowService,
+        plan_dir: Path | str | None = None,
+        meeting_store_root: Path | str | None = None,
+    ):
         self.service = service
+        self.meeting_store_root = Path(meeting_store_root).expanduser() if meeting_store_root else None
         self.plan_dir = Path(plan_dir).expanduser() if plan_dir else (service.pending_dir.parent / "plans")
         self.plan_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
@@ -205,6 +217,101 @@ class VoicePlanService:
             "grant_required": bool(s["grant_required"]),
             "bindings": list(s["bindings"]),
             "confirmation": dict(s["confirmation"]),
+            **({"preview": dict(s["preview"])} if s.get("preview") else {}),
+        }
+
+    def _preview_store_root(self) -> Path | None:
+        if self.meeting_store_root is not None:
+            return self.meeting_store_root
+        env_root = os.environ.get("AISI_MEETINGS_HOME")
+        if env_root:
+            return Path(env_root).expanduser()
+        ex = getattr(self.service, "_executor", None)
+        sr = getattr(ex, "store_root", None)
+        if sr is None:
+            sr = getattr(getattr(ex, "_meeting_executor", None), "store_root", None)
+        return Path(sr).expanduser() if sr else None
+
+    def _preview_meeting_bundle(self, mid: str) -> dict[str, Any] | None:
+        from ..meeting.store import MeetingStore
+
+        store = MeetingStore(root_dir=self._preview_store_root())
+        try:
+            return store.get_meeting_bundle(mid)
+        finally:
+            store.close()
+
+    def _compute_step_preview(self, workflow_id: str, input_dict: Mapping[str, Any]) -> dict[str, Any] | None:
+        if workflow_id == "M03":
+            from ..meeting.summary import build_deterministic_summary
+
+            if str(input_dict.get("llm_url") or "").strip():
+                return None
+            mid = str(input_dict.get("meeting_id") or "").strip()
+            if not mid:
+                return None
+            bundle = self._preview_meeting_bundle(mid)
+            if not bundle or bundle["meeting"]["status"] != "ready":
+                return None
+            summ = build_deterministic_summary(bundle["segments"], bundle["speaker_names"])
+            text = summ["summary_text"]
+            sha = _sha256_text(text)
+            return {
+                "kind": "meeting_offline_summary", "summary_text": text, "summary_text_sha256": sha,
+                "text": text, "text_sha256": sha, "source_meeting_id": mid,
+            }
+        if workflow_id == "M05":
+            return self._compute_m05_script_preview(input_dict)
+        return None
+
+    def _compute_m05_script_preview(self, input_dict: Mapping[str, Any]) -> dict[str, Any] | None:
+        from ..meeting.speech_script import build_speech_script
+
+        mid = str(input_dict.get("meeting_id") or "").strip()
+        if not mid:
+            return None
+        try:
+            max_chars = int(input_dict.get("max_chars") or 260)
+        except (TypeError, ValueError):
+            max_chars = 260
+        bundle = self._preview_meeting_bundle(mid)
+        if not bundle or bundle["meeting"]["status"] != "ready":
+            return None
+        out = build_speech_script(bundle["segments"], speaker_names=bundle["speaker_names"], max_chars=max_chars)
+        return {
+            "kind": "meeting_speech_script",
+            "text": out["script_text"],
+            "text_sha256": out["text_sha256"],
+            "char_count": out["char_count"],
+            "max_chars": out["max_chars"],
+            "source_meeting_id": mid,
+        }
+
+    @staticmethod
+    def _compute_m03_offline_preview(input_dict: Mapping[str, Any]) -> dict[str, Any] | None:
+        from ..meeting.store import MeetingStore
+        from ..meeting.summary import build_deterministic_summary
+
+        llm_url = str(input_dict.get("llm_url") or "").strip()
+        if llm_url:
+            return None
+        mid = str(input_dict.get("meeting_id") or "").strip()
+        if not mid:
+            return None
+        store = MeetingStore()
+        try:
+            bundle = store.get_meeting_bundle(mid)
+        finally:
+            store.close()
+        if not bundle or bundle["meeting"]["status"] != "ready":
+            return None
+        summ = build_deterministic_summary(bundle["segments"], bundle["speaker_names"])
+        text = summ["summary_text"]
+        return {
+            "kind": "meeting_offline_summary",
+            "summary_text": text,
+            "summary_text_sha256": _sha256_text(text),
+            "source_meeting_id": mid,
         }
 
     def _drop_remaining_pendings(self, steps: list[Mapping[str, Any]], from_index: int) -> None:
@@ -219,6 +326,7 @@ class VoicePlanService:
         text: str,
         draft_id: str | None = None,
         workflow_ids: list[str] | tuple[str, ...] | None = None,
+        step_param_overrides: list[Mapping[str, Any]] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(text, str) or not text.strip() or len(text) > 16_000:
             return {"status": "error", "code": "invalid_transcript", "boundary": VOICE_WORKFLOW_BOUNDARY}
@@ -246,6 +354,16 @@ class VoicePlanService:
                     "status": "error",
                     "code": "ERR_PLAN_WORKFLOW_IDS_MISMATCH",
                     "message": "workflow_ids 数量必须与识别出的步骤数一致且均为非空字符串。",
+                    "clause_count": len(clauses),
+                }
+
+        if step_param_overrides is not None:
+            if isinstance(step_param_overrides, (str, bytes)) or len(step_param_overrides) != len(clauses) \
+                    or not all(isinstance(x, Mapping) for x in step_param_overrides):
+                return {
+                    "status": "error",
+                    "code": "ERR_PLAN_WORKFLOW_IDS_MISMATCH",
+                    "message": "step_param_overrides 必须是与步骤数等长的对象列表。",
                     "clause_count": len(clauses),
                 }
 
@@ -297,9 +415,37 @@ class VoicePlanService:
                 }
 
             overrides: dict[str, Any] = {}
+            override_sources: dict[str, str] = {}
             bindings: list[dict[str, Any]] = []
             template_input = wf.workflow_input or {}
-            if i > 0 and "text" in template_input and _ANAPHORA_RE.search(clause):
+            if i > 0 and "text" in template_input and (_SUMMARY_ANAPHORA_RE.search(clause) or _SCRIPT_ANAPHORA_RE.search(clause)):
+                prev_pv = next((p for p in reversed(internal_steps) if p.get("preview")), None)
+                if prev_pv is None:
+                    self._drop_remaining_pendings(internal_steps, 0)
+                    return {
+                        "status": "error",
+                        "code": "ERR_PLAN_PREVIEW_UNAVAILABLE",
+                        "failed_step_index": i,
+                        "message": (
+                            f"第 {i + 1} 步要引用上游摘要/口播稿预览，但前序没有可在确认前预算的确定性预览"
+                            "（上游未转写完成、会议不存在或用了非确定性 LLM）。已取消整个计划，绝不执行时用未确认文案顶替。"
+                            "请先完成转写并用离线口播稿（M05）或离线摘要（M03）模式，或把文案明确说出来。"
+                        ),
+                    }
+                pv_obj = prev_pv["preview"]
+                pv_text = str(pv_obj.get("text") or pv_obj.get("summary_text") or "")
+                pv_sha = str(pv_obj.get("text_sha256") or pv_obj.get("summary_text_sha256") or "")
+                kind_label = "离线口播稿预览" if pv_obj.get("kind") == "meeting_speech_script" else "离线摘要预览"
+                overrides["text"] = pv_text
+                override_sources["text"] = "plan_preview"
+                bindings.append({
+                    "from_step": prev_pv["index"],
+                    "from_param": "preview.text",
+                    "to_param": "text",
+                    "label": f"文案来自第 {prev_pv['index'] + 1} 步{kind_label}（已预算并锁哈希）",
+                    "preview_text_sha256": pv_sha,
+                })
+            elif i > 0 and "text" in template_input and _ANAPHORA_RE.search(clause):
                 for prev in reversed(internal_steps):
                     prev_text = str(prev["input"].get("text") or "").strip()
                     if prev_text:
@@ -311,12 +457,88 @@ class VoicePlanService:
                             "label": f"文案继承自第 {prev['index'] + 1} 步",
                         })
                         break
+                    if prev.get("preview"):
+                        pv_obj = prev["preview"]
+                        kind_label = "离线口播稿预览" if pv_obj.get("kind") == "meeting_speech_script" else "离线摘要预览"
+                        overrides["text"] = str(pv_obj.get("text") or pv_obj.get("summary_text") or "")
+                        override_sources["text"] = "plan_preview"
+                        bindings.append({
+                            "from_step": prev["index"],
+                            "from_param": "preview.text",
+                            "to_param": "text",
+                            "label": f"文案来自第 {prev['index'] + 1} 步{kind_label}（已预算并锁哈希）",
+                            "preview_text_sha256": pv_obj.get("text_sha256") or pv_obj.get("summary_text_sha256"),
+                        })
+                        break
+
+            if i > 0 and wf.workflow_id == "V04" and "speech_run_id" in template_input:
+                from .param_extraction import extract_workflow_params
+
+                peek = extract_workflow_params(wf, clause)
+                explicit_fields = {
+                    str(p.get("field")) for p in peek.get("parsed_params", [])
+                    if str(p.get("source", "")).startswith("voice")
+                }
+                planned_input = peek.get("input") or {}
+                planned_text = str(overrides.get("text") or planned_input.get("text") or "").strip()
+                planned_voice = str(planned_input.get("voice") or "serena")
+                planned_style = str(planned_input.get("style") or "natural")
+                for prev in reversed(internal_steps):
+                    if prev["workflow_id"] != "V03":
+                        continue
+                    prev_in = prev["input"]
+                    prev_text = str(prev_in.get("text") or "").strip()
+                    if not prev_text or planned_text != prev_text:
+                        break
+                    prev_voice = str(prev_in.get("voice") or "serena")
+                    prev_style = str(prev_in.get("style") or "natural")
+                    voice_ok = prev_voice == planned_voice if "voice" in explicit_fields else True
+                    style_ok = prev_style == planned_style if "style" in explicit_fields else True
+                    if voice_ok and style_ok:
+                        if "voice" not in explicit_fields:
+                            overrides["voice"] = prev_voice
+                        if "style" not in explicit_fields:
+                            overrides["style"] = prev_style
+                        overrides["speech_run_id"] = prev["run_id"]
+                        bindings.append({
+                            "from_step": prev["index"],
+                            "from_param": "artifact_path",
+                            "to_param": "speech_run_id",
+                            "label": f"音频复用第 {prev['index'] + 1} 步配音（不重复合成）",
+                        })
+                    break
+
+            if i >= 0 and wf.workflow_id == "M02" and "meeting_id" in template_input:
+                overrides["meeting_id"] = f"mtg-{secrets.token_hex(6)}"
+
+            if i > 0 and wf.workflow_id in ("M03", "M04") and "meeting_id" in template_input:
+                if not re.search(r"mtg-[0-9a-fA-F]{12}\b", clause):
+                    for prev in reversed(internal_steps):
+                        prev_mid = str(prev["input"].get("meeting_id") or "").strip()
+                        if prev_mid:
+                            overrides["meeting_id"] = prev_mid
+                            bindings.append({
+                                "from_step": prev["index"],
+                                "from_param": "meeting_id",
+                                "to_param": "meeting_id",
+                                "label": f"会议继承自第 {prev['index'] + 1} 步（{prev_mid}）",
+                            })
+                            break
+
+            if step_param_overrides is not None:
+                user_ov = {str(k): v for k, v in step_param_overrides[i].items()}
+                if user_ov:
+                    overrides.update(user_ov)
+                    for k in user_ov:
+                        override_sources.pop(str(k), None)
+                    bindings = [b for b in bindings if b["to_param"] not in user_ov]
 
             prop = self.service.prepare(
                 clause,
                 draft_id=draft_id,
                 workflow_id=wf.workflow_id,
                 param_overrides=overrides or None,
+                override_sources=override_sources or None,
             )
             if prop.get("status") != "needs_confirmation":
                 self._drop_remaining_pendings(internal_steps, 0)
@@ -326,7 +548,7 @@ class VoicePlanService:
                 return out
 
             expires_at_wall = time.time() + float(prop.get("expires_in_s") or self.service._proposal_ttl_s)
-            internal_steps.append({
+            step_rec = {
                 "index": i,
                 "clause_sha256": _sha256_text(clause),
                 "workflow_id": wf.workflow_id,
@@ -346,7 +568,11 @@ class VoicePlanService:
                 "bindings": bindings,
                 "confirmation": prop["confirmation"],
                 "expires_at_wall": expires_at_wall,
-            })
+            }
+            pv = self._compute_step_preview(wf.workflow_id, step_rec["input"])
+            if pv is not None:
+                step_rec["preview"] = pv
+            internal_steps.append(step_rec)
 
         expires_at_wall = min(s["expires_at_wall"] for s in internal_steps)
         confirm_token = secrets.token_urlsafe(24)
@@ -380,6 +606,10 @@ class VoicePlanService:
                 "grant_required": any_grant,
                 "voice_draft_id": draft_id,
                 "voice_text_sha256": voice_text_sha256,
+                "preview_sha256s": [
+                    s["preview"].get("text_sha256") or s["preview"]["summary_text_sha256"]
+                    for s in internal_steps if s.get("preview")
+                ],
             })
         except Exception:  # noqa: BLE001
             pass
@@ -387,7 +617,7 @@ class VoicePlanService:
 
         summary_lines = [
             f"第 {s['index'] + 1} 步 [{s['risk_code']}] {s['title']}"
-            + (f"（文案继承自第 {s['bindings'][0]['from_step'] + 1} 步）" if s["bindings"] else "")
+            + (f"（{'；'.join(b['label'] for b in s['bindings'])}）" if s["bindings"] else "")
             for s in internal_steps
         ]
         return {
@@ -479,6 +709,106 @@ class VoicePlanService:
                 "note": "计划已获确认；各步 R2 授权将在对应步骤临执行前按其已冻结的 run_id/input_hash 签发。",
             }
 
+    def _cancel_flag_path(self, plan_id: str) -> Path:
+        self._plan_path(plan_id)  # validates strict plan_id format
+        return self.plan_dir / f"{plan_id}.cancel"
+
+    def cancel_plan(self, plan_id: str) -> dict[str, Any]:
+        if not isinstance(plan_id, str) or not _PLAN_ID_RE.fullmatch(plan_id):
+            return {"status": "error", "code": "ERR_PLAN_ID_INVALID"}
+        with self._lock:
+            rec = self._load_plan(plan_id)
+            if rec is None:
+                return {"status": "error", "code": "ERR_PLAN_NOT_FOUND"}
+            st = str(rec.get("status"))
+            flag = self._cancel_flag_path(plan_id)
+            if st in ("completed", "aborted", "cancelled", "expired"):
+                flag.unlink(missing_ok=True)
+                return {"status": "already_finished", "plan_id": plan_id, "plan_status": st, "cancel_requested": False}
+
+            if st == "executing":
+                # Only write flag file (executor owns plan JSON writes -> zero write race).
+                fd = os.open(str(flag), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(f"cancel requested at {time.time()}\n")
+                os.chmod(flag, 0o600)
+                try:
+                    self.service.ledger.append(plan_id, "voice_plan_cancel_requested", {
+                        "plan_hash": rec["plan_hash"], "status_at_request": st,
+                    })
+                except Exception:  # noqa: BLE001
+                    pass
+                return {
+                    "status": "cancel_requested", "cancel_requested": True, "plan_id": plan_id,
+                    "message": "已发出停机指令：当前正在执行的一步会安全完成后停止，后续步骤立即取消。",
+                }
+
+            # Not started yet (pending/approved): drop all pending proposals and mark cancelled immediately.
+            flag.unlink(missing_ok=True)
+            self._drop_remaining_pendings(rec["steps"], 0)
+            rec["status"] = "cancelled"
+            rec["cancelled_at_wall"] = time.time()
+            rec["completed_count"] = 0
+            if isinstance(rec.get("progress"), list) and rec["progress"]:
+                for p in rec["progress"]:
+                    p.update({"state": "cancelled", "finished_at_wall": time.time()})
+            else:
+                rec["progress"] = [
+                    {"index": s["index"], "workflow_id": s["workflow_id"], "title": s["title"],
+                     "state": "cancelled", "started_at_wall": None, "finished_at_wall": time.time(), "duration_s": None}
+                    for s in rec["steps"]
+                ]
+            self._persist_plan(rec)
+            try:
+                self.service.ledger.append(plan_id, "voice_plan_cancelled", {
+                    "plan_hash": rec["plan_hash"], "before_start": True, "code": "ERR_PLAN_CANCELLED_BY_USER",
+                })
+            except Exception:  # noqa: BLE001
+                pass
+            return {
+                "status": "cancelled", "plan_id": plan_id, "cancelled_before_start": True,
+                "message": "计划尚未开始执行，已全部取消并清理待确认项。",
+            }
+
+    def _check_cancel_before_step(self, rec: dict[str, Any], idx: int, completed_out: list[dict[str, Any]], total: int) -> dict[str, Any] | None:
+        plan_id = str(rec["plan_id"])
+        if not self._cancel_flag_path(plan_id).is_file():
+            return None
+        steps = rec["steps"]
+        self._drop_remaining_pendings(steps, idx)
+        if isinstance(rec.get("progress"), list):
+            for j in range(idx, len(rec["progress"])):
+                rec["progress"][j].update({"state": "cancelled", "finished_at_wall": time.time()})
+        rec["status"] = "aborted"
+        rec["aborted_at_step"] = idx
+        rec["cancelled_by_user"] = True
+        rec["completed_count"] = len(completed_out)
+        self._persist_plan(rec)
+        try:
+            self.service.ledger.append(plan_id, "voice_plan_cancelled", {
+                "plan_hash": rec["plan_hash"], "before_start": False, "stopped_at_step": idx,
+                "completed_count": len(completed_out), "code": "ERR_PLAN_CANCELLED_BY_USER",
+            })
+        except Exception:  # noqa: BLE001
+            pass
+        skipped = [
+            {"index": s["index"], "workflow_id": s["workflow_id"], "title": s["title"], "status": "cancelled"}
+            for s in steps[idx:]
+        ]
+        return {
+            "status": "aborted",
+            "code": "ERR_PLAN_CANCELLED_BY_USER",
+            "cancel_code": "ERR_PLAN_CANCELLED_BY_USER",
+            "plan_id": plan_id,
+            "plan_hash": rec["plan_hash"],
+            "aborted_at_step": idx,
+            "completed_count": len(completed_out),
+            "total_steps": total,
+            "completed_steps": completed_out,
+            "skipped_steps": skipped,
+            "message": f"已按停机指令取消：前 {len(completed_out)} 步已完成并保留记录，从第 {idx + 1} 步起的 {len(skipped)} 步已取消不再执行。",
+        }
+
     def execute_plan(
         self,
         plan_id: str,
@@ -520,6 +850,14 @@ class VoicePlanService:
         completed_out: list[dict[str, Any]] = []
         try:
             rec["status"] = "executing"
+            rec["current_step_index"] = None
+            rec["progress"] = [
+                {
+                    "index": s["index"], "workflow_id": s["workflow_id"], "title": s["title"],
+                    "state": "pending", "started_at_wall": None, "finished_at_wall": None, "duration_s": None,
+                }
+                for s in rec["steps"]
+            ]
             self._persist_plan(rec)
             try:
                 self.service.ledger.append(plan_id, "voice_plan_started", {
@@ -532,6 +870,13 @@ class VoicePlanService:
 
             total = len(rec["steps"])
             for idx, s in enumerate(rec["steps"]):
+                cancelled_res = self._check_cancel_before_step(rec, idx, completed_out, total)
+                if cancelled_res is not None:
+                    return cancelled_res
+                rec["current_step_index"] = idx
+                rec["progress"][idx].update({"state": "running", "started_at_wall": time.time()})
+                self._persist_plan(rec)
+
                 grant = None
                 if s["grant_required"]:
                     g = self.service.approve(
@@ -547,6 +892,7 @@ class VoicePlanService:
                             "status": g.get("status", "error"),
                             "code": g.get("code", "ERR_PLAN_GRANT_ISSUE_FAILED"),
                         }
+                        self._mark_step_done(rec, idx, "failed", code=str(res["code"]))
                         return self._finish_aborted(rec, idx, completed_out, s, res, total)
 
                 res = self.service.execute(
@@ -558,6 +904,21 @@ class VoicePlanService:
                 if res.get("status") == "completed" and isinstance(res.get("readback"), Mapping) \
                         and res["readback"].get("verified") is True:
                     detail = dict(res.get("detail") or {})
+                    pv = s.get("preview") if isinstance(s.get("preview"), Mapping) else None
+                    if pv and (pv.get("text_sha256") or pv.get("summary_text_sha256")):
+                        expected_pv_sha = str(pv.get("text_sha256") or pv.get("summary_text_sha256") or "")
+                        actual_sha = str(detail.get("text_sha256") or detail.get("summary_text_sha256") or "")
+                        if actual_sha != expected_pv_sha:
+                            self._mark_step_done(rec, idx, "failed", code="ERR_PLAN_PREVIEW_DRIFT")
+                            drift_res = {"status": "failed", "code": "ERR_PLAN_PREVIEW_DRIFT"}
+                            try:
+                                self.service.ledger.append(str(rec["plan_id"]), "voice_plan_preview_drift", {
+                                    "step_index": idx, "expected_sha256": expected_pv_sha, "actual_sha256": actual_sha,
+                                })
+                            except Exception:  # noqa: BLE001
+                                pass
+                            return self._finish_aborted(rec, idx, completed_out, s, drift_res, total)
+                    self._mark_step_done(rec, idx, "completed")
                     completed_out.append({
                         "index": idx,
                         "workflow_id": s["workflow_id"],
@@ -570,6 +931,7 @@ class VoicePlanService:
                         "readback": dict(res["readback"]),
                     })
                     continue
+                self._mark_step_done(rec, idx, "failed", code=str(res.get("code") or "ERR_PLAN_STEP_FAILED"))
                 return self._finish_aborted(rec, idx, completed_out, s, res, total)
 
             rec["status"] = "completed"
@@ -595,6 +957,83 @@ class VoicePlanService:
             }
         finally:
             claim_path.unlink(missing_ok=True)
+            try:
+                self._cancel_flag_path(plan_id).unlink(missing_ok=True)
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _mark_step_done(self, rec: dict[str, Any], idx: int, state: str, code: str | None = None) -> None:
+        prog = rec.get("progress")
+        if not isinstance(prog, list) or idx >= len(prog):
+            return
+        now = time.time()
+        started = prog[idx].get("started_at_wall")
+        prog[idx].update({
+            "state": state,
+            "finished_at_wall": now,
+            "duration_s": round(max(0.0, now - float(started)), 3) if started else None,
+        })
+        if code:
+            prog[idx]["code"] = code
+        self._persist_plan(rec)
+
+    @staticmethod
+    def _status_view(rec: Mapping[str, Any]) -> dict[str, Any]:
+        prog = rec.get("progress") if isinstance(rec.get("progress"), list) else []
+        safe_progress = []
+        for p in prog:
+            if not isinstance(p, Mapping):
+                continue
+            safe_progress.append({
+                "index": p.get("index"),
+                "workflow_id": p.get("workflow_id"),
+                "title": p.get("title"),
+                "state": p.get("state", "pending"),
+                "started_at_wall": p.get("started_at_wall"),
+                "finished_at_wall": p.get("finished_at_wall"),
+                "duration_s": p.get("duration_s"),
+                **({"code": p["code"]} if p.get("code") else {}),
+            })
+        done_count = sum(1 for p in safe_progress if p["state"] == "completed")
+        completed_out_len = rec.get("completed_count")
+        completed_count = int(completed_out_len) if isinstance(completed_out_len, int) else done_count
+        return {
+            "status": rec.get("status"),
+            "plan_id": rec.get("plan_id"),
+            "plan_hash": rec.get("plan_hash"),
+            "step_count": len(rec.get("steps") or []),
+            "current_step_index": rec.get("current_step_index"),
+            "completed_count": completed_count,
+            "created_at": rec.get("created_wall"),
+            "expires_at_wall": rec.get("expires_at_wall"),
+            "completed_at": rec.get("completed_at_wall"),
+            "aborted_at_step": rec.get("aborted_at_step"),
+            "progress": safe_progress,
+        }
+
+    def get_plan_status(self, plan_id: str | None = None, limit: int = 10) -> dict[str, Any]:
+        if plan_id is not None:
+            if not isinstance(plan_id, str) or not _PLAN_ID_RE.fullmatch(plan_id):
+                return {"status": "error", "code": "ERR_PLAN_ID_INVALID"}
+            rec = self._load_plan(plan_id)
+            if rec is None:
+                return {"status": "error", "code": "ERR_PLAN_NOT_FOUND"}
+            return self._status_view(rec)
+        files = sorted(self.plan_dir.glob("plan-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+        out = []
+        seen = set()
+        for f in files:
+            if len(out) >= max(1, min(100, int(limit or 10))):
+                break
+            rec = self._load_plan(f.stem)
+            if rec is None or rec.get("plan_id") in seen:
+                continue
+            seen.add(rec["plan_id"])
+            view = self._status_view(rec)
+            view["created_at"] = rec.get("created_wall")
+            out.append(view)
+        out.sort(key=lambda x: float(x.get("created_at") or 0), reverse=True)
+        return {"status": "ok", "plans": out}
 
     def _finish_aborted(
         self,
@@ -614,6 +1053,10 @@ class VoicePlanService:
         code = str(res.get("code") or "ERR_PLAN_STEP_FAILED")
         rec["status"] = "aborted"
         rec["aborted_at_step"] = idx
+        if isinstance(rec.get("progress"), list):
+            for j in range(idx + 1, len(rec["progress"])):
+                rec["progress"][j].update({"state": "skipped", "finished_at_wall": time.time()})
+        rec["completed_count"] = len(completed_out)
         self._persist_plan(rec)
         try:
             self.service.ledger.append(str(rec["plan_id"]), "voice_plan_aborted", {

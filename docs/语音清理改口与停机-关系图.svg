@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1400" viewBox="0 0 1900 1400">
+<rect width="1900" height="1400" fill="#F4F7FB"/>
+<text x="70" y="78" font-family="Hiragino Sans GB, sans-serif" font-size="42" font-weight="700" fill="#14213D">语音转写后清理改口与合作式停机关系图</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="22" fill="#4B5B74">最佳实践落地：Wispr Flow 式改口与去口头禅 + 词库规范拼写 + Skydive 式 Stop 随时停机（纯本地规则，零幻觉）</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="620" y1="265" x2="675" y2="265" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1225" y1="265" x2="1280" y2="265" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="345" y1="365" x2="345" y2="465" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="365" x2="950" y2="465" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="365" x2="1555" y2="465" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="880" x2="990" y2="880" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="490" y1="665" x2="490" y2="755" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1555" y1="665" x2="1555" y2="755" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="490" y1="1005" x2="490" y2="1095" stroke="#BE123C" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="1005" x2="1410" y2="1095" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="922" y="850" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#BE123C">停机</text>
+<text x="500" y="698" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">草稿</text>
+<rect x="70" y="165" width="550" height="200" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="200" rx="6" fill="#1D4ED8"/>
+<text x="100" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">输入 · 语音伴侣草稿</text>
+<text x="100" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Swift 伴侣只发一次转写，不重编</text>
+<text x="100" y="276" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">不改已有辅助功能/麦克风授权</text>
+<text x="100" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">原句只记 raw_sha256 哈希入账</text>
+<rect x="675" y="165" width="550" height="200" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="675" y="165" width="12" height="200" rx="6" fill="#BE123C"/>
+<text x="705" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">优先闸 · 停机与重来撤销</text>
+<text x="705" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">整句「重来 / 算了」→ 丢弃草稿</text>
+<text x="705" y="276" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">「…，不对」后无新内容 → 也丢弃</text>
+<text x="705" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">daemon 停机口令「停止剩余步骤」</text>
+<text x="705" y="334" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">不弹确认窗、不执行任何动作</text>
+<rect x="1280" y="165" width="550" height="200" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="1280" y="165" width="12" height="200" rx="6" fill="#0F766E"/>
+<text x="1310" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">clean_transcript 清理规则</text>
+<text x="1310" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">口误标记分句回退：不对，改成…</text>
+<text x="1310" y="276" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">「把仓位改成20%」绝不当改口</text>
+<text x="1310" y="305" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">去嗯/呃/就是说，保留指代「那个」</text>
+<text x="1310" y="334" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">hotwords 规范 github→GitHub 单次替换</text>
+<rect x="240" y="465" width="1420" height="200" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="240" y="465" width="12" height="200" rx="6" fill="#0F766E"/>
+<text x="270" y="509" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">清洗后草稿统一去三端（Kimi MCP / 本地 CLI / F8 daemon）</text>
+<text x="270" y="547" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Kimi listen_for_voice：正常返回 text 与 cleanup 信息；撤销返回 status=&quot;discarded&quot;（无 text，按 SKILL 提示用户重说）</text>
+<text x="270" y="576" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">本地 run / run-plan 与 F8 daemon 同样先清理再 prepare；daemon 停机口令直接走下方停机链，免确认</text>
+<text x="270" y="605" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">未撤销的草稿进入常规 prepare → 确认 → 授权 → 执行（R0–R4、精确 Grant、独立回读边界完全不变）</text>
+<rect x="70" y="755" width="840" height="250" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="70" y="755" width="12" height="250" rx="6" fill="#BE123C"/>
+<text x="100" y="799" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">随时停机入口（对齐 Skydive Stop）</text>
+<text x="100" y="837" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">命令：workbench-voice plan-cancel --plan-id &lt;id&gt;</text>
+<text x="100" y="866" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">或 daemon 下说「停止剩余步骤 / 取消当前计划」</text>
+<text x="100" y="895" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">保护性停机属安全动作，无需授权确认</text>
+<text x="100" y="924" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">跨进程只写 0600 .cancel 旗标文件</text>
+<text x="100" y="953" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">执行进程独占写 plan JSON（零写冲突）</text>
+<rect x="990" y="755" width="840" height="250" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="990" y="755" width="12" height="250" rx="6" fill="#6D28D9"/>
+<text x="1020" y="799" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">执行计划步间检查停机旗标</text>
+<text x="1020" y="837" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">未开始：立即取消并清空全部待确认项</text>
+<text x="1020" y="866" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">执行中：当前这一步自然完成、回读记录后</text>
+<text x="1020" y="895" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">在下一步开始前立刻停止（不强杀线程）</text>
+<text x="1020" y="924" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">返回 ERR_PLAN_CANCELLED_BY_USER，保留已完成步</text>
+<text x="1020" y="953" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">后续步骤自动取消、账本记 cancelled 事件</text>
+<rect x="70" y="1095" width="1720" height="190" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1095" width="12" height="190" rx="6" fill="#9A6700"/>
+<text x="100" y="1139" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">2026-12-24 真实验收证据</text>
+<text x="100" y="1177" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">真实桥：「嗯，生成 V零二，不对，生成 V零三」→「生成 V零三」成功匹配 V03；「重来」返回 discarded 且无 text</text>
+<text x="100" y="1206" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">真实跨进程：外部 plan-status CLI 看到子进程 running → plan-cancel → 第 2 步零执行（只执行了 V01）</text>
+<text x="100" y="1235" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">业务参数句「把止损改成 5%，把仓位改成 20%」原样保留；全量测试 453 passed, 1 skipped</text>
+</svg>

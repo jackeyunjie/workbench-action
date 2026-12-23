@@ -98,12 +98,42 @@ class VoiceMcpTools:
             return attach_message({"status": "error", "code": exc.code})
         if draft is None:
             return attach_message({"status": "timeout", "boundary": VOICE_BOUNDARY})
-        return {
+        from .transcript_postprocess import clean_transcript
+
+        cleaned = clean_transcript(str(draft.get("text") or ""))
+        if cleaned.get("discarded"):
+            return attach_message({
+                "status": "discarded",
+                "code": "ERR_VOICE_SELF_DISCARD",
+                "draft_id": draft["draft_id"],
+                "message": "你这句说了“重来/算了”，草稿已丢弃且未执行任何动作；请直接重说一遍。",
+                "boundary": VOICE_BOUNDARY,
+            })
+        result: dict[str, Any] = {
             "status": "ok",
             "draft_id": draft["draft_id"],
-            "text": draft["text"],
+            "text": cleaned["text"],
+            "cleanup": {
+                "applied": cleaned["changed"],
+                "mode": cleaned["mode"],
+                "actions": [a["type"] for a in cleaned["actions"]],
+            },
             "boundary": VOICE_BOUNDARY,
         }
+        bundle_id = draft.get("bundle_id") if isinstance(draft.get("bundle_id"), str) else None
+        try:
+            from .modes import apply_scene
+
+            scene = apply_scene(cleaned["text"], mode="auto", bundle_id=bundle_id)
+            result["scene"] = {
+                "mode": scene["mode"],
+                "bundle_id": bundle_id,
+                "text": scene["text"],
+                "changed": scene["changed"],
+            }
+        except Exception:  # noqa: BLE001 - scene preview is advisory only
+            pass
+        return result
 
     def prepare_voice_workflow(
         self,

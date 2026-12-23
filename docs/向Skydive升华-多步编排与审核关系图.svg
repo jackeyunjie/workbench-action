@@ -43,20 +43,20 @@
 <text x="274" y="550" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">状态机 pending → approved → executing → completed / aborted（单次消费 + 排他锁文件）</text>
 <rect x="70" y="670" width="540" height="265" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
 <rect x="70" y="670" width="12" height="265" rx="6" fill="#1D4ED8"/>
-<text x="104" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">确认入口 · Kimi 或终端</text>
+<text x="104" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">确认入口 · Kimi / 终端 / 本地 F8</text>
 <text x="104" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">Kimi：一张多步 confirmation 卡片</text>
-<text x="104" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">MCP：approve_voice_plan →</text>
-<text x="104" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">  execute_voice_plan（共 3 个新工具）</text>
-<text x="104" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">CLI：plan-prepare / plan-approve</text>
-<text x="104" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">  / plan-execute（共 3 个子命令）</text>
-<text x="104" y="900" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">未确认执行返回 awaiting_grant</text>
+<text x="104" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">MCP：approve_voice_plan → execute</text>
+<text x="104" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">CLI：run-plan 一句话确认一次连续跑</text>
+<text x="104" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">或 plan-prepare / approve / execute</text>
+<text x="104" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">本地 daemon：一次原生弹窗确认整链</text>
+<text x="104" y="900" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">未确认执行返回 awaiting_confirmation</text>
 <rect x="680" y="670" width="540" height="265" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
 <rect x="680" y="670" width="12" height="265" rx="6" fill="#0F766E"/>
-<text x="714" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">复用原单步硬化内核</text>
-<text x="714" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步临执行前签发该步 R2 Grant</text>
-<text x="714" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">默认授权窗口 900s（前步长渲染不拖累）</text>
-<text x="714" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">调用原 service.execute 与 PolicyEngine</text>
-<text x="714" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">单次 confirm_token + 证据账本</text>
+<text x="714" y="714" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">复用原单步内核 + 产物接力</text>
+<text x="714" y="750" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步临执行前签发该步 R2 Grant（900s）</text>
+<text x="714" y="780" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">V03→V04 自动绑定 speech_run_id 接力配音</text>
+<text x="714" y="810" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">复用前校验：WAV 哈希+文案+音色一致</text>
+<text x="714" y="840" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">一致就直接用同一 WAV，不重复合成 TTS</text>
 <text x="714" y="870" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">每步独立 readback.verified 强校验</text>
 <rect x="1290" y="670" width="540" height="265" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
 <rect x="1290" y="670" width="12" height="265" rx="6" fill="#BE123C"/>
@@ -83,7 +83,7 @@
 <rect x="70" y="1285" width="1720" height="170" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
 <rect x="70" y="1285" width="12" height="170" rx="6" fill="#9A6700"/>
 <text x="104" y="1329" font-family="Hiragino Sans GB, sans-serif" font-size="26" font-weight="700" fill="#14213D">2026-12-23 真实端到端实测与边界</text>
-<text x="104" y="1365" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">V03 配音 → V04 口播成片真实连续执行：33.962s，两步 ffprobe 回读 verified，字幕文案继承一致，重放被拒</text>
-<text x="104" y="1395" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">review-web 真实浏览器提交到隔离副本：AISI 会议 id=10 写入 4 发言/1 行动/1 候选并生成官方纪要；生产库零改动</text>
-<text x="104" y="1425" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">全量测试 401 passed, 1 skipped；缓做通用自由点屏与实时音视频模型直连（重启信号见路线图 3.6）</text>
+<text x="104" y="1365" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">本地产物接力 run-plan 实测：9.699s 完成 V03→V04，TTS 仅合成 1 次，成片直接用前步 WAV（未复用参考 33.962s）</text>
+<text x="104" y="1395" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">本地 F8 daemon 也支持一次原生弹窗确认整份计划（默认取消；多步拒绝绝不退化成只跑第 1 步），进同一串行队列</text>
+<text x="104" y="1425" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">全量测试 420 passed, 1 skipped；缓做通用自由点屏与实时音视频模型直连（重启信号见路线图 3.6）</text>
 </svg>

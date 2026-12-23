@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1470" viewBox="0 0 1900 1470">
+<rect width="1900" height="1470" fill="#F4F7FB"/>
+<text x="70" y="78" font-family="Hiragino Sans GB, sans-serif" font-size="42" font-weight="700" fill="#14213D">AISI 会议语音工作流包 meeting-v1（M01–M04）关系图</text>
+<text x="72" y="120" font-family="Hiragino Sans GB, sans-serif" font-size="22" fill="#4B5B74">第三个可插拔领域包（默认目录 H01–H10 + V01–V05 + M01–M04 = 19 个工作流）· 语音链式到审核页，最终写入留给人</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5B74"/></marker></defs>
+<line x1="590" y1="252" x2="680" y2="252" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1220" y1="252" x2="1310" y2="252" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="800" y1="340" x2="270" y2="410" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="900" y1="340" x2="705" y2="410" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1000" y1="340" x2="1140" y2="410" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1100" y1="340" x2="1575" y2="410" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="270" y1="670" x2="240" y2="760" stroke="#1D4ED8" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="705" y1="670" x2="520" y2="760" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1140" y1="670" x2="780" y2="760" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1575" y1="670" x2="1390" y2="760" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="910" y1="860" x2="990" y2="860" stroke="#0F766E" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="1410" y1="960" x2="1200" y2="1035" stroke="#6D28D9" stroke-width="4" marker-end="url(#arrow)"/>
+<line x1="950" y1="1215" x2="950" y2="1290" stroke="#9A6700" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="918" y="830" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#0F766E">读取</text>
+<text x="1330" y="986" font-family="Hiragino Sans GB, sans-serif" font-size="20" fill="#6D28D9">人工确认后入账</text>
+<rect x="70" y="165" width="520" height="175" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="165" width="12" height="175" rx="6" fill="#1D4ED8"/>
+<text x="100" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">语音入口 · Kimi / F8 / CLI</text>
+<text x="100" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">按 F8 说会议需求 → listen_for_voice</text>
+<text x="100" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">run / run-plan / plan-prepare 共用</text>
+<text x="100" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">草稿仅作匹配输入，不作授权</text>
+<rect x="680" y="165" width="540" height="175" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="680" y="165" width="12" height="175" rx="6" fill="#0F766E"/>
+<text x="710" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">统一路由与多步计划引擎</text>
+<text x="710" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">默认 catalog 19 个工作流（3 个领域包）</text>
+<text x="710" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">编号 M01 / M零一 / M二 自动识别</text>
+<text x="710" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">plan.py 预冻结参数与 meeting_id 继承</text>
+<rect x="1310" y="165" width="520" height="175" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="1310" y="165" width="12" height="175" rx="6" fill="#6D28D9"/>
+<text x="1340" y="209" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">确认与精确授权内核</text>
+<text x="1340" y="247" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">单步确认卡 / 多步一张确认总卡</text>
+<text x="1340" y="283" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">R1 确认执行；R2 签发精确 Grant</text>
+<text x="1340" y="319" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">R3/R4 永不进自动执行链</text>
+<rect x="70" y="410" width="400" height="260" rx="22" fill="#E8F0FF" stroke="#1D4ED8" stroke-width="3"/>
+<rect x="70" y="410" width="12" height="260" rx="6" fill="#1D4ED8"/>
+<text x="100" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M01 搜索历史会议（R1）</text>
+<text x="100" y="492" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">语音：查一下渠道成本相关会议</text>
+<text x="100" y="528" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">关键词 / 状态过滤私有会议库</text>
+<text x="100" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">新开只读连接核对真实命中项</text>
+<text x="100" y="600" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">实测 4ms 完成、回读 verified</text>
+<rect x="505" y="410" width="400" height="260" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="505" y="410" width="12" height="260" rx="6" fill="#0F766E"/>
+<text x="535" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M02 导入录音转写（R2）</text>
+<text x="535" y="492" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">支持路径或「桌面上的 xx.m4a」</text>
+<text x="535" y="528" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">MOSS 本地转写与说话人分离</text>
+<text x="535" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">计划内预分配 meeting_id 冻结</text>
+<text x="535" y="600" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">只读回读段数 + 原 WAV 哈希</text>
+<rect x="940" y="410" width="400" height="260" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="940" y="410" width="12" height="260" rx="6" fill="#0F766E"/>
+<text x="970" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M03 生成会议摘要（R2）</text>
+<text x="970" y="492" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">默认离线确定性引用摘要</text>
+<text x="970" y="528" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">llm_url 强制本机 loopback</text>
+<text x="970" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">非本机模型地址一律拒绝防外发</text>
+<text x="970" y="600" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">只写私有会议库，不写 AISI</text>
+<rect x="1375" y="410" width="400" height="260" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="1375" y="410" width="12" height="260" rx="6" fill="#6D28D9"/>
+<text x="1405" y="454" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">M04 打开审核网页（R2）</text>
+<text x="1405" y="492" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">分离子进程启动 review-web</text>
+<text x="1405" y="528" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">默认浏览器自动打开审核页面</text>
+<text x="1405" y="564" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">同会议存活服务自动复用同 PID</text>
+<text x="1405" y="600" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">带 token 链接只存 0600 文件</text>
+<rect x="70" y="760" width="840" height="200" rx="22" fill="#DFF5F1" stroke="#0F766E" stroke-width="3"/>
+<rect x="70" y="760" width="12" height="200" rx="6" fill="#0F766E"/>
+<text x="100" y="804" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">私有会议库 MeetingStore（0700 / 0600）</text>
+<text x="100" y="842" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">独立于 AISI 的私有 SQLite；原 WAV 与 SHA-256 留存</text>
+<text x="100" y="878" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">转写失败保留原录音 status=failed，可用 retry 恢复</text>
+<text x="100" y="914" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">M03 候选存 items 表（未确认候选，不是 AISI 正式台账）</text>
+<rect x="990" y="760" width="840" height="200" rx="22" fill="#F0EAFF" stroke="#6D28D9" stroke-width="3"/>
+<rect x="990" y="760" width="12" height="200" rx="6" fill="#6D28D9"/>
+<text x="1020" y="804" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">浏览器审核确认台 review-web</text>
+<text x="1020" y="842" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">下拉选真实席位、改错字、勾条目、日期选择器</text>
+<text x="1020" y="878" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">必须人工同时勾 human_reviewed + confirm_target_db</text>
+<text x="1020" y="914" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">失败保留表单并回滚；页面按钮关停或超时自退</text>
+<rect x="240" y="1035" width="1420" height="180" rx="22" fill="#FFE7ED" stroke="#BE123C" stroke-width="3"/>
+<rect x="240" y="1035" width="12" height="180" rx="6" fill="#BE123C"/>
+<text x="270" y="1079" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">AISI 官方领域层（aisi-board app.domain / repos）</text>
+<text x="270" y="1117" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">只经 domain 状态机与 add_speech / add_action / add_candidate 写台账</text>
+<text x="270" y="1153" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">结论只进投票池（不伪造 conclusions），正式纪要由 domain.generate_minutes 生成</text>
+<text x="270" y="1189" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">语音和程序永不替你勾那两个确认框，也永不绕过 AISI 状态机</text>
+<rect x="70" y="1290" width="1720" height="150" rx="22" fill="#FFF4D6" stroke="#9A6700" stroke-width="3"/>
+<rect x="70" y="1290" width="12" height="150" rx="6" fill="#9A6700"/>
+<text x="100" y="1334" font-family="Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#14213D">2026-12-23 M3 真实验收与边界</text>
+<text x="100" y="1372" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">M02→M03→M04 真 MOSS 转写 + 引用摘要 + 自动打开审核网页全链 3.789s 完成，账本零 token</text>
+<text x="100" y="1408" font-family="Hiragino Sans GB, sans-serif" font-size="19" fill="#4B5B74">M01 语音搜索 4ms 命中并回读；全量 429 passed, 1 skipped；AISI 生产库 SHA-256 零变化</text>
+</svg>

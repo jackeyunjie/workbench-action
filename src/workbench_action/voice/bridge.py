@@ -23,6 +23,7 @@ MAX_TRANSCRIPT_CHARS = 16_000
 MAX_QUEUE = 8
 MAX_LISTEN_TIMEOUT_S = 120.0
 _DRAFT_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_BUNDLE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 
 
 class VoiceBridgeError(RuntimeError):
@@ -78,6 +79,7 @@ class _Draft:
     draft_id: str
     text: str
     published_at: float
+    bundle_id: str | None = None
 
 
 class VoiceBroker:
@@ -187,6 +189,10 @@ class VoiceBroker:
                     raise VoiceBridgeError("invalid_request")
             now = self._clock()
             self._purge_stale(now)
+            bundle_id = request.get("bundle_id")
+            if bundle_id is not None:
+                if not isinstance(bundle_id, str) or not _BUNDLE_ID_RE.fullmatch(bundle_id):
+                    raise VoiceBridgeError("invalid_request")
             if draft_id is not None and (draft_id in self._seen_set or any(d.draft_id == draft_id for d in self._pending)):
                 raise VoiceBridgeError("duplicate_draft")
             if len(self._pending) >= self.max_queue:
@@ -194,7 +200,7 @@ class VoiceBroker:
             chosen = draft_id or uuid.uuid4().hex
             if chosen in self._seen_set or any(d.draft_id == chosen for d in self._pending):
                 chosen = uuid.uuid4().hex
-            self._pending.append(_Draft(chosen, text, now))
+            self._pending.append(_Draft(chosen, text, now, bundle_id))
             self._remember_id(chosen)
             if self._condition is not None:
                 async with self._condition:
@@ -214,7 +220,10 @@ class VoiceBroker:
                     self._purge_stale(now)
                     if self._pending:
                         draft = self._pending.popleft()
-                        return {"draft": {"draft_id": draft.draft_id, "text": draft.text}}
+                        item: dict[str, Any] = {"draft_id": draft.draft_id, "text": draft.text}
+                        if draft.bundle_id is not None:
+                            item["bundle_id"] = draft.bundle_id
+                        return {"draft": item}
                     remaining = deadline - now
                     if remaining <= 0:
                         return {"draft": None, "reason": "timeout"}
@@ -317,10 +326,12 @@ class VoiceClient:
     def status(self) -> dict[str, Any]:
         return self._call({"op": "status"}, timeout_s=2.0)
 
-    def publish(self, text: str, *, draft_id: str | None = None) -> dict[str, Any]:
+    def publish(self, text: str, *, draft_id: str | None = None, bundle_id: str | None = None) -> dict[str, Any]:
         request: dict[str, Any] = {"op": "publish", "text": text}
         if draft_id is not None:
             request["draft_id"] = draft_id
+        if bundle_id is not None:
+            request["bundle_id"] = bundle_id
         try:
             return self._call(request, timeout_s=5.0)
         except VoiceBridgeError as exc:

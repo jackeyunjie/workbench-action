@@ -33,6 +33,7 @@ from ..grants import CODE_FORBIDDEN, CODE_WORKFLOW_GRANT, PolicyEngine, Workflow
 
 DEFAULT_MANIFEST = Path(__file__).resolve().parents[3] / "workflows" / "hermass" / "v1" / "manifest.json"
 DEFAULT_VIDEO_MANIFEST = Path(__file__).resolve().parents[3] / "workflows" / "video" / "v1" / "manifest.json"
+DEFAULT_MEETING_MANIFEST = Path(__file__).resolve().parents[3] / "workflows" / "meeting" / "v1" / "manifest.json"
 DEFAULT_PROPOSAL_TTL_S = 600.0
 _STRATEGY_INPUT_WORKFLOWS = frozenset({"H04", "H05", "H06", "H07", "H08", "H10"})
 VOICE_WORKFLOW_BOUNDARY = (
@@ -87,7 +88,7 @@ def default_manifest_paths() -> list[Path]:
     env_single = os.environ.get("WORKBENCH_ACTION_MANIFEST", "").strip()
     if env_single:
         return [Path(env_single).expanduser()]
-    return [path for path in (DEFAULT_MANIFEST, DEFAULT_VIDEO_MANIFEST) if path.is_file()]
+    return [path for path in (DEFAULT_MANIFEST, DEFAULT_VIDEO_MANIFEST, DEFAULT_MEETING_MANIFEST) if path.is_file()]
 
 
 @dataclass(frozen=True)
@@ -653,6 +654,7 @@ class VoiceWorkflowService:
         draft_id: str | None = None,
         workflow_id: str | None = None,
         param_overrides: Mapping[str, Any] | None = None,
+        override_sources: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         if workflow_id is not None:
             if not isinstance(workflow_id, str) or not workflow_id.strip():
@@ -731,7 +733,8 @@ class VoiceWorkflowService:
                     val = effective_input[fld]
                     replaced_params.append({
                         "field": fld, "label": item.get("label", fld),
-                        "value": val, "display": str(val), "source": "plan_inherited",
+                        "value": val, "display": str(val),
+                        "source": str((override_sources or {}).get(fld) or "plan_inherited"),
                     })
                     seen_fields.add(fld)
                 else:
@@ -739,7 +742,8 @@ class VoiceWorkflowService:
             for fld in sorted(override_set - seen_fields):
                 val = effective_input[fld]
                 replaced_params.append({
-                    "field": fld, "label": fld, "value": val, "display": str(val), "source": "plan_inherited",
+                    "field": fld, "label": fld, "value": val, "display": str(val),
+                    "source": str((override_sources or {}).get(fld) or "plan_inherited"),
                 })
             parsed_params = replaced_params
         workflow = replace(workflow, workflow_input=effective_input)

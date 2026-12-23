@@ -159,8 +159,9 @@ def test_default_catalog_loads_both_hermass_and_video_packs(monkeypatch):
     monkeypatch.delenv("WORKBENCH_ACTION_MANIFEST", raising=False)
     monkeypatch.delenv("WORKBENCH_ACTION_MANIFESTS", raising=False)
     catalog = WorkflowCatalog()
-    assert len(catalog.workflows) == 15
+    assert len(catalog.workflows) == 20
     assert catalog.get("H07").workflow_key == "hermass-v1"
+    assert catalog.get("M02").workflow_key == "meeting-v1"
     assert catalog.get("V02").workflow_key == "video-v1"
     assert catalog.get("V02").connector_version == "0.1.0"
     assert catalog.get("V02").risk.value == 2

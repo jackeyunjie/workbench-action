@@ -67,8 +67,15 @@ if command -v codesign >/dev/null 2>&1; then
   if [ -n "${WORKBENCH_VOICE_SIGN_IDENTITY:-}" ]; then
     # Distribution build: set WORKBENCH_VOICE_SIGN_IDENTITY to a Developer ID
     # Application identity, then notarize with `xcrun notarytool submit`.
-    codesign --force --options runtime --timestamp \
-      --sign "$WORKBENCH_VOICE_SIGN_IDENTITY" "$APP" >/dev/null
+    if [[ "$WORKBENCH_VOICE_SIGN_IDENTITY" == *"Developer ID"* ]]; then
+      codesign --force --options runtime --timestamp \
+        --sign "$WORKBENCH_VOICE_SIGN_IDENTITY" "$APP" >/dev/null
+    else
+      # Local stable self-signed certificate (e.g. WORKBENCH_VOICE_SIGN_IDENTITY="SnapFlow Local CodeSign"):
+      # stable designated requirement across rebuilds, no online Apple timestamp needed.
+      codesign --force --timestamp=none \
+        --sign "$WORKBENCH_VOICE_SIGN_IDENTITY" "$APP" >/dev/null
+    fi
   else
     codesign --force --sign - --timestamp=none "$APP" >/dev/null
   fi

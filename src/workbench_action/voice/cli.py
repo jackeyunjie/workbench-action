@@ -102,7 +102,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
         print("error: pass --text or --stdin", file=sys.stderr)
         return 2
     try:
-        result = VoiceClient().publish(text)
+        result = VoiceClient().publish(text, bundle_id=getattr(args, "bundle_id", None))
     except VoiceBridgeError as exc:
         print(f"error: {exc.code}", file=sys.stderr)
         return 1
@@ -401,6 +401,123 @@ def cmd_plan_execute(args: argparse.Namespace) -> int:
     return 0 if result.get("status") == "completed" else (3 if result.get("status") in ("awaiting_grant", "awaiting_confirmation") else 1)
 
 
+def cmd_run_plan(args: argparse.Namespace) -> int:
+    from .local_runner import run_plan_command
+
+    text = sys.stdin.read() if args.stdin else (args.text or "")
+    wf_ids = [w.strip() for w in args.workflows.split(",") if w.strip()] if args.workflows else None
+
+    def confirm(plan: dict) -> bool:
+        _print_plan_summary_to(plan, sys.stderr if args.json else sys.stdout)
+        if args.yes:
+            return True
+        if not sys.stdin.isatty():
+            return False
+        try:
+            answer = input("确认按上述顺序连续执行全部步骤？[y/N] ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            return False
+        return answer in ("y", "yes", "是", "确认")
+
+    result = run_plan_command(
+        text,
+        workflow_ids=wf_ids,
+        confirm_fn=confirm,
+        confirmed=False,
+        interactive=False,
+    )
+    if result.get("status") == "awaiting_confirmation":
+        print("未确认，未执行任何步骤。人类操作者可加 --yes 或在交互终端输入 y 明确确认。", file=sys.stderr if args.json else sys.stdout)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result.get("status") == "completed":
+        return 0
+    return 3 if result.get("status") in ("awaiting_confirmation", "awaiting_grant") else 1
+
+
+def _print_plan_summary_to(plan: dict, stream) -> None:
+    card = plan.get("confirmation") or {}
+    if card:
+        print(f"① {card.get('title')}", file=stream)
+        for line in str(card.get("action") or "").splitlines():
+            print(f"  {line}", file=stream)
+        print(f"③ {card.get('risk')}", file=stream)
+        for item in card.get("what_to_confirm") or []:
+            print(f"④ - {item}", file=stream)
+        print(f"⑤ {card.get('question')}", file=stream)
+    for w in plan.get("param_warnings") or []:
+        print(f"参数提示：{w}", file=stream)
+
+
+def cmd_plan_status(args: argparse.Namespace) -> int:
+    from .plan import VoicePlanService
+
+    plans = VoicePlanService(VoiceWorkflowService())
+    result = plans.get_plan_status(args.plan_id or None, limit=args.limit)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        if result.get("status") == "error":
+            print(f"查询失败：{result.get('code')}")
+        elif args.plan_id:
+            cur = result.get("current_step_index")
+            cur_s = f"第 {int(cur) + 1} 步" if isinstance(cur, int) else "-"
+            print(f"计划 {result.get('plan_id')}：状态={result.get('status')}，当前={cur_s}，已完成={result.get('completed_count')}/{result.get('step_count')}")
+            for p in result.get("progress") or []:
+                d = f"（耗时 {p['duration_s']}s）" if p.get("duration_s") is not None else ""
+                print(f"  - 第 {int(p['index']) + 1} 步 [{p['workflow_id']}] {p['title']}：{p['state']}{d}")
+        else:
+            for item in result.get("plans") or []:
+                print(f"{item['plan_id']}  状态={item['status']}  完成 {item.get('completed_count')}/{item.get('step_count')}")
+    if result.get("status") == "error":
+        return 1
+    if not args.plan_id:
+        return 0
+    return 0
+
+
+def cmd_clean_preview(args: argparse.Namespace) -> int:
+    from .transcript_postprocess import clean_transcript
+
+    text = sys.stdin.read() if args.stdin else (args.text or "")
+    result = clean_transcript(text, mode=args.mode or None)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_scene(args: argparse.Namespace) -> int:
+    from .modes import apply_scene
+
+    text = sys.stdin.read() if args.stdin else (args.text or "")
+    if not text.strip():
+        print("error: pass text or --stdin", file=sys.stderr)
+        return 2
+    result = apply_scene(
+        text,
+        mode=args.mode or "auto",
+        bundle_id=args.app,
+        config_path=args.config,
+        hotwords_path=args.hotwords,
+        llm=bool(args.llm),
+        llm_url=args.llm_url,
+        llm_model=args.llm_model,
+        timeout_s=float(args.timeout),
+    )
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(result["text"])
+    return 0
+
+
+def cmd_plan_cancel(args: argparse.Namespace) -> int:
+    from .plan import VoicePlanService
+
+    plans = VoicePlanService(VoiceWorkflowService())
+    result = plans.cancel_plan(args.plan_id)
+    print(json.dumps(attach_message(result), ensure_ascii=False, indent=2))
+    return 1 if result.get("status") == "error" else 0
+
+
 def cmd_video_status(args: argparse.Namespace) -> int:
     from .local_runner import run_text_command
 
@@ -514,6 +631,7 @@ def build_parser() -> argparse.ArgumentParser:
     publish = sub.add_parser("publish")
     publish.add_argument("--text")
     publish.add_argument("--stdin", action="store_true")
+    publish.add_argument("--bundle-id", default=None)
     publish.set_defaults(func=cmd_publish)
     start = sub.add_parser("start")
     start.set_defaults(func=cmd_start)
@@ -552,6 +670,14 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--json", action="store_true", help="stdout only JSON; confirmation card goes to stderr")
     run.set_defaults(func=cmd_run)
 
+    rp = sub.add_parser("run-plan", help="prepare + one confirmation + sequential fail-stop execution of a 2-6 step plan")
+    rp.add_argument("text", nargs="?")
+    rp.add_argument("--stdin", action="store_true")
+    rp.add_argument("--workflows", default="", help="comma-separated explicit workflow ids, e.g. V03,V04")
+    rp.add_argument("--yes", action="store_true", help="operator explicitly confirms the plan typed on this command line")
+    rp.add_argument("--json", action="store_true", help="stdout only JSON; confirmation card goes to stderr")
+    rp.set_defaults(func=cmd_run_plan)
+
     video_status = sub.add_parser("video-status", help="run V01 local video engine health check (R1, read-only)")
     video_status.set_defaults(func=cmd_video_status)
 
@@ -574,6 +700,37 @@ def build_parser() -> argparse.ArgumentParser:
     pe.add_argument("--confirm-token", required=True)
     pe.add_argument("--confirmed", action="store_true")
     pe.set_defaults(func=cmd_plan_execute)
+
+    ps = sub.add_parser("plan-status", help="read-only plan progress query (never prints confirm tokens)")
+    ps.add_argument("--plan-id", default="")
+    ps.add_argument("--limit", type=int, default=10)
+    ps.add_argument("--json", action="store_true")
+    ps.set_defaults(func=cmd_plan_status)
+
+    pc = sub.add_parser("plan-cancel", help="cancel a plan now (before start) or stop it safely between steps")
+    pc.add_argument("--plan-id", required=True)
+    pc.set_defaults(func=cmd_plan_cancel)
+
+    cp = sub.add_parser("clean-preview", help="preview transcript post-processing (correction/fillers/case) read-only")
+    cp.add_argument("text", nargs="?")
+    cp.add_argument("--stdin", action="store_true")
+    cp.add_argument("--mode", default="auto")
+    cp.add_argument("--json", action="store_true")
+    cp.set_defaults(func=cmd_clean_preview)
+
+    sc = sub.add_parser("scene", help="apply safe scene Modes (message/code/email/prompt) and optional loopback-only LLM polish")
+    sc.add_argument("text", nargs="?")
+    sc.add_argument("--stdin", action="store_true")
+    sc.add_argument("--mode", default="auto")
+    sc.add_argument("--app", default=None, help="frontmost app bundle id for auto scene routing")
+    sc.add_argument("--config", default=None, help="modes.json path (default ~/.config/workbench-voice/modes.json)")
+    sc.add_argument("--hotwords", default=None)
+    sc.add_argument("--llm", action="store_true", help="opt-in local loopback LLM polish with anti-drift guard")
+    sc.add_argument("--llm-url", default=None)
+    sc.add_argument("--llm-model", default=None)
+    sc.add_argument("--timeout", type=float, default=8.0)
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(func=cmd_scene)
 
     daemon = sub.add_parser("daemon", help="local voice-bridge consumer with macOS native confirmation dialog")
     daemon.add_argument("daemon_action", choices=["start", "stop", "status", "foreground"])
