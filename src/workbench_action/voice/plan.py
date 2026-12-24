@@ -575,7 +575,7 @@ class VoicePlanService:
             internal_steps.append(step_rec)
 
         expires_at_wall = min(s["expires_at_wall"] for s in internal_steps)
-        confirm_token = secrets.token_urlsafe(24)
+        confirm_token = "ct_" + secrets.token_urlsafe(24)
         rec = {
             "schema_version": 1,
             "plan_id": plan_id,

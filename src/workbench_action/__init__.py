@@ -5,8 +5,10 @@ from .errors import (
     ActionValidationError,
     DuplicateRunError,
     FrameGeometryChangedError,
+    HumanTakeoverActiveError,
     ScreenLockedError,
     StaleTargetError,
+    UIActionGuardError,
     WorkbenchActionError,
 )
 from .evidence import EvidenceWriter
@@ -27,4 +29,6 @@ __all__ = [
     "ScreenLockedError",
     "StaleTargetError",
     "WorkbenchActionError",
+    "UIActionGuardError",
+    "HumanTakeoverActiveError",
 ]

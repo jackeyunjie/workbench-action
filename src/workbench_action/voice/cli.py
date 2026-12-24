@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 from .bridge import (
     VoiceBridgeError,
@@ -509,6 +510,30 @@ def cmd_scene(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ui_precheck(args: argparse.Namespace) -> int:
+    from ..ui_guard import HumanActivityMonitor, UIActionGuard
+
+    guard = UIActionGuard()
+    texts = ([args.text] if args.text else []) + list(args.label or [])
+    verdict = guard.check_labels((), texts, workflow_grant=bool(args.grant))
+    out: dict[str, Any] = {
+        "allowed": verdict.allowed,
+        "code": verdict.code,
+        "payment_trade_hits": list(verdict.payment_hits),
+        "risky_hits": list(verdict.risky_hits),
+    }
+    if args.human_check:
+        out["human_idle_s"] = HumanActivityMonitor().idle_seconds()
+    if args.json:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+    else:
+        print("ALLOW" if verdict.allowed else f"BLOCK ({verdict.code})", end="")
+        if args.human_check:
+            print(f" · 物理键鼠空闲 {out.get('human_idle_s')}s", end="")
+        print()
+    return 0
+
+
 def cmd_plan_cancel(args: argparse.Namespace) -> int:
     from .plan import VoicePlanService
 
@@ -731,6 +756,14 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--timeout", type=float, default=8.0)
     sc.add_argument("--json", action="store_true")
     sc.set_defaults(func=cmd_scene)
+
+    up = sub.add_parser("ui-precheck", help="read-only UI label risk precheck and physical HID idle check")
+    up.add_argument("--text", default="")
+    up.add_argument("--label", action="append", default=[])
+    up.add_argument("--grant", action="store_true")
+    up.add_argument("--human-check", action="store_true")
+    up.add_argument("--json", action="store_true")
+    up.set_defaults(func=cmd_ui_precheck)
 
     daemon = sub.add_parser("daemon", help="local voice-bridge consumer with macOS native confirmation dialog")
     daemon.add_argument("daemon_action", choices=["start", "stop", "status", "foreground"])

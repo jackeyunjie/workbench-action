@@ -755,7 +755,7 @@ class VoiceWorkflowService:
             "input": dict(workflow.workflow_input),
         })
         voice_text_sha256 = hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
-        confirm_token = secrets.token_urlsafe(24)
+        confirm_token = "ct_" + secrets.token_urlsafe(24)
         with self._lock:
             if not self._pending and not any(self.pending_dir.glob("*.json")):
                 if self._rotate_ledger_if_needed():

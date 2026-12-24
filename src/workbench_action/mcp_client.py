@@ -28,6 +28,7 @@ from .errors import (
     WorkbenchActionError,
 )
 from .policy import LocalPolicy
+from .ui_guard import HumanActivityMonitor, UIActionGuard, region_mad
 
 TOOL_OBSERVE = "openskydive_observe"
 TOOL_RUN_TASK = "openskydive_run_task"
@@ -85,10 +86,14 @@ class McpExecutionClient:
         policy: LocalPolicy | None = None,
         *,
         poll_interval_s: float = 1.0,
+        ui_guard: Any = None,
+        human_activity: Any = None,
     ):
         self._session = session
         self._policy = policy if policy is not None else LocalPolicy()
         self._poll_interval_s = poll_interval_s
+        self._ui_guard = ui_guard if ui_guard is not None else UIActionGuard()
+        self._human_activity = human_activity if human_activity is not None else HumanActivityMonitor()
 
     async def observe(self) -> Observation:
         result = await self._session.call_tool(TOOL_OBSERVE, {})
@@ -137,6 +142,16 @@ class McpExecutionClient:
         action: Action,
         workflow_grant: bool = False,
         expected_frame: tuple[int, int] | None = None,
+        *,
+        target_labels: Sequence[str] = (),
+        target_box: tuple[int, int, int, int] | None = None,
+        reference_jpeg: bytes | None = None,
+        current_jpeg: bytes | None = None,
+        enable_ocr: bool = False,
+        human_guard: bool | None = None,
+        human_idle_threshold_s: float = 0.6,
+        human_max_wait_s: float = 2.0,
+        human_poll_interval_s: float = 0.1,
     ) -> list[str]:
         if not self._policy.authorize(action, workflow_grant=workflow_grant):
             raise PermissionError(
@@ -144,6 +159,49 @@ class McpExecutionClient:
             )
         if not action.run_id or not action.input_hash:
             raise ActionValidationError("run_id and input_hash are required")
+
+        import os
+
+        use_human_guard = (
+            human_guard if human_guard is not None
+            else os.environ.get("WORKBENCH_HUMAN_GUARD", "") == "1"
+        )
+        if use_human_guard:
+            await self._ui_guard.wait_for_human_idle(
+                self._human_activity,
+                idle_threshold_s=human_idle_threshold_s,
+                max_wait_s=human_max_wait_s,
+                poll_interval_s=human_poll_interval_s,
+            )
+
+        verdict = self._ui_guard.check_labels(
+            action.lines, target_labels, workflow_grant=workflow_grant
+        )
+        if not verdict.allowed:
+            raise PermissionError(verdict.code)
+
+        if target_box is not None and (reference_jpeg is not None or enable_ocr):
+            if current_jpeg is not None:
+                cur_bytes: bytes | None = current_jpeg
+            else:
+                obs = await self.observe()
+                cur_bytes = obs.jpeg
+            if cur_bytes is None:
+                raise StaleTargetError("missing_current_frame_for_precheck")
+            if reference_jpeg is not None:
+                mad = region_mad(reference_jpeg, cur_bytes, target_box)
+                if mad > self._ui_guard.max_mad:
+                    raise StaleTargetError("ui_target_pixel_drift")
+            if enable_ocr:
+                crop_png = self._ui_guard.crop_png_for_ocr(cur_bytes, target_box)
+                ocr_texts = self._ui_guard.ocr_texts(crop_png)
+                if ocr_texts:
+                    ocr_verdict = self._ui_guard.check_ocr_texts(
+                        ocr_texts, workflow_grant=workflow_grant
+                    )
+                    if not ocr_verdict.allowed:
+                        raise PermissionError(ocr_verdict.code)
+
         if expected_frame is not None:
             observed = await self.observe()
             actual = (observed.width, observed.height)

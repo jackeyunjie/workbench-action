@@ -40,3 +40,15 @@ class DuplicateRunError(WorkbenchActionError):
     """Raised when a run_id or terminal event is recorded more than once."""
 
     code = "ERR_DUPLICATE_RUN"
+
+
+class UIActionGuardError(WorkbenchActionError):
+    """Raised when pre-dispatch UI target precheck fails closed."""
+
+    code = "ERR_UI_ACTION_GUARD"
+
+
+class HumanTakeoverActiveError(WorkbenchActionError):
+    """Raised when human keyboard/mouse input stays active past the defer budget."""
+
+    code = "ERR_HUMAN_TAKEOVER_ACTIVE"
